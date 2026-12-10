@@ -59,11 +59,6 @@ const KEYWORDS = new Set([
   'true',
   'false',
   'null',
-  'var',
-  'record',
-  'sealed',
-  'permits',
-  'yield',
 ])
 
 /**

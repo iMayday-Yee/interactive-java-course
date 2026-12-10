@@ -4,45 +4,47 @@ export const chapter07: Chapter = {
   id: 'chapter-7',
   number: 7,
   title: '集合框架',
-  subtitle: 'List 有序可重复、Set 去重、Map 按键查找；选对接口与实现，比记住所有方法更重要。',
+  subtitle: '按顺序排队选 List、自动去重选 Set、凭钥匙秒查选 Map——选对容器和遍历删除姿势，比死记几十个 API 有用得多。',
   lessons: [
     {
       id: 'c7l1',
       chapter: 7,
       title: 'Collection / List / Set / Map 的接口层次',
-      summary: 'List 有序可重复，Set 不重复，Map 是键值映射；先按“要不要顺序、要不要去重、要不要按键查找”选接口。',
+      summary: '装单件元素的归 Collection（List 有序可重、Set 去重），装“钥匙→值”成对数据的归 Map 独立门派。',
       steps: [
         {
           id: 'c7l1-s1',
           type: 'goal',
           content: {
-            text: '你能画出 Collection / List / Set / Map 的关系，根据需求选择接口，并把 Go 的 slice / map、Python 的 list / dict 映射过来。',
-            checklist: ['知道 Map 不属于 Collection', '知道 List 与 Set 的核心差异', '会按需求选接口而不是背实现'],
+            text: '理清 Java 集合框架的两大家族（`Collection` 与 `Map`），把你熟悉的 Go `slice/map`、Python `list/set/dict` 一一对应过来，养成“左边写接口、右边 new 实现”的习惯。',
+            checklist: [
+              '记住 Map 不继承 Collection（它存的是键值对，不是单个元素）',
+              '三秒钟按业务需求选定 List、Set 还是 Map',
+              '会用 Map.getOrDefault 优雅避开计数时的 null 拆箱空指针',
+            ],
           },
         },
         {
           id: 'c7l1-s2',
           type: 'concept',
           content: {
-            title: '三种基本形状：序列、去重集合、键值表',
+            title: '三大主力容器：排队的、去重的、查字典的',
             paragraphs: [
-              '`Collection` 是 List / Set / Queue 的父接口；`Map` **不是** Collection，它单独表示键值映射。',
-              '`List` 有序、允许重复、可按下标访问；`ArrayList` 是默认实现，`LinkedList` 是双向链表实现。',
-              '`Set` 不允许重复；`HashSet` 无序，`TreeSet` 按大小排序。',
-              '`Map` 保存 key → value；key 唯一。`HashMap` 无序，`TreeMap` 按 key 排序。',
-              '选型先问三件事：需要顺序吗？允许重复吗？需要按键查找吗？答案分别指向 List、Set、Map。',
-              'Go 的 slice 近似 List，map 对应 Map；Python 的 list 对应 List，dict 对应 Map，set 对应 Set。',
+              '前面学过原生数组 `int[]` 一旦定下长度就不能伸缩，删改元素全得自己挪。Java 标准库在 `java.util` 里备好了一整套能自动扩容的工具箱，统称**集合框架**，底下分成平起平坐的**两大家族**：',
+              '第一大家族以 **`Collection`** 为总接口（每次往里塞一个独立元素），最常用的两个分支是：① **`List`（列表）**：按先后顺序排好队，允许放一模一样的重复元素，能用下标 `list.get(0)` 直接拿（默认主力实现是 **`ArrayList`**，相当于 Go 的 `slice`、Python 的 `list`）；② **`Set`（集）**：主打**唯一去重**，同一个东西塞十遍也只留一份（默认主力实现是 **`HashSet`**，相当于 Python 的 `set`，或者 Go 里常见的 `map[string]struct{}`）。',
+              '第二大家族以 **`Map`** 为总接口（注意它**不继承** `Collection`！），专门存 **`Key → Value` 键值对**：钥匙（Key）绝不重复，拿着钥匙能瞬间查出对应的值（默认主力实现是 **`HashMap`**，相当于 Go 的 `map`、Python 的 `dict`）。',
+              '写代码时记住一个地道习惯：**左边变量类型写接口（`List<String> names`），右边 `new` 具体实现（`= new ArrayList<>()`）**。这样以后想换成别的 `List` 实现，下面几十行调用代码一个字都不用改！',
             ],
             table: {
-              headers: ['需求', 'Java 接口', '常用实现', 'Go / Python 对照'],
+              headers: ['你想解决什么问题', '左边声明什么接口', '右边最常 new 哪个类', '对标 Go / Python'],
               rows: [
-                ['有序、可重复、按下标', '`List`', '`ArrayList`', 'Go slice / Python list'],
-                ['去重', '`Set`', '`HashSet` / `TreeSet`', 'Python set'],
-                ['键值查找', '`Map`', '`HashMap` / `TreeMap`', 'Go map / Python dict'],
-                ['先进先出队列', '`Queue` / `Deque`', '`ArrayDeque`', 'Go channel / Python deque'],
+                ['按顺序存一串数据、允许重复、按下标读', '`List<E>`', '`new ArrayList<>()`', 'Go `[]T` / Python `list`'],
+                ['只关心“出现过没有”、自动剔除重复项', '`Set<E>`', '`new HashSet<>()`（要保序用 `LinkedHashSet`）', 'Go `map[T]bool` / Python `set`'],
+                ['凭唯一 ID / 名称快速查关联信息', '`Map<K, V>`', '`new HashMap<>()`', 'Go `map[K]V` / Python `dict`'],
+                ['先进先出排队 / 栈操作', '`Deque<E>`', '`new ArrayDeque<>()`', 'Python `collections.deque`'],
               ],
             },
-            note: '面向接口编程：变量声明成 List / Set / Map，需要换实现时只改创建对象的那一行。',
+            note: '和 Go 的 `m["missing"]` 会返回类型零值（比如 `0`）不同：**Java 的 `map.get("missing")` 查不到时一律返回 `null`**！做词频统计千万别直接写 `map.get(k) + 1`，用 **JDK 1.8 新增的 `map.getOrDefault(k, 0) + 1`** 既短又绝对不会空指针！',
           },
         },
         {
@@ -51,60 +53,55 @@ export const chapter07: Chapter = {
           content: {
             scenarios: [
               {
-                name: '场景 1：List 保留重复，Set 去重',
+                name: '场景 1：List 原样保留重复 vs LinkedHashSet 保序去重',
                 code: `import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-public class ListVsSet {
+public class ListVsSetDemo {
     public static void main(String[] args) {
-        List<String> list = new ArrayList<>();
-        list.add("a");
-        list.add("a");
-        list.add("b");
+        List<String> clicks = new ArrayList<>();
+        clicks.add("首页");
+        clicks.add("商品页");
+        clicks.add("首页");
 
-        Set<String> set = new LinkedHashSet<>(list);
-        System.out.println(list);
-        System.out.println(set);
+        Set<String> uniquePages = new LinkedHashSet<>(clicks);
+        System.out.println("全部点击轨迹：" + clicks);
+        System.out.println("去重访问页面：" + uniquePages);
     }
 }`,
-                output: '[a, a, b]\n[a, b]',
+                output: '全部点击轨迹：[首页, 商品页, 首页]\n去重访问页面：[首页, 商品页]',
                 lineNotes: {
-                  9: 'List 允许重复，add 两次 a 都会保留。',
-                  10: '第二次 add 不会覆盖第一次。',
-                  13: '用 List 构造 LinkedHashSet，去重并保留首次出现顺序。',
-                  14: 'List 输出三个元素，包含重复。',
-                  15: 'Set 输出两个元素，重复已被去掉。',
+                  8: '左边写接口 `List<String>`，右边 `new ArrayList<>()`（JDK 1.7+ 右边尖括号里不用重复写类型，叫菱形语法 `<>`）。',
+                  11: '第二次点“首页”，`List` 老老实实追加在队尾。',
+                  13: '几乎所有集合类都支持“把另一个集合直接传进构造器一键转换”：`LinkedHashSet` 既帮你去了重，又贴心地保留了第一次出场的顺序！',
                 },
-                takeaway: '**一般规则**：需要保留重复与顺序用 List；只关心“出现过没有”用 Set。',
+                takeaway: '**集合互转小妙招**：想给一个 `List` 去重并保住原顺序？一行 `new ArrayList<>(new LinkedHashSet<>(list))` 直接搞定！',
               },
               {
-                name: '场景 2：Map 统计词频',
+                name: '场景 2：JDK 1.8 getOrDefault 一行搞定 Map 词频统计',
                 code: `import java.util.HashMap;
 import java.util.Map;
 
-public class WordCount {
+public class WordCountDemo {
     public static void main(String[] args) {
-        String[] words = { "java", "go", "java" };
+        String[] langs = { "java", "go", "java", "python", "java" };
         Map<String, Integer> counts = new HashMap<>();
-        for (String word : words) {
-            counts.put(word, counts.getOrDefault(word, 0) + 1);
+        for (String lang : langs) {
+            counts.put(lang, counts.getOrDefault(lang, 0) + 1);
         }
-        System.out.println(counts.get("java"));
-        System.out.println(counts.get("rust"));
+        System.out.println("java 次数=" + counts.get("java"));
+        System.out.println("rust 次数=" + counts.get("rust"));
     }
 }`,
-                output: '2\nnull',
+                output: 'java 次数=3\nrust 次数=null',
                 lineNotes: {
-                  6: '数组里有重复单词。',
-                  7: 'Map 的 key 是单词，value 是出现次数。',
-                  8: '遍历每个单词。',
-                  9: '`getOrDefault` 在 key 不存在时返回 0，避免空指针。',
-                  11: 'java 出现 2 次。',
-                  12: '不存在的 key 返回 null。',
+                  7: '泛型里不能写基本类型 `int`，所以值类型用包装类 `Integer`。',
+                  9: '`getOrDefault(lang, 0)`：以前没见过这个词就拿默认值 `0`，见过就拿旧次数，加 1 后 `put` 覆盖写回。',
+                  12: '直接调 `get("rust")` 时，没存过的 Key 返回的是 `null` 而不是 `0`。',
                 },
-                takeaway: '**一般规则**：Map 按键查找；计数用 `getOrDefault(key, 0) + 1`，不要直接对 null 做加法。',
+                takeaway: '**对比 Go 的重要差异**：在 Go 里 `counts["rust"]` 读出 `0`，在 Java 里 `counts.get("rust")` 读出 `null`，千万留意自动拆箱！',
               },
             ],
           },
@@ -114,10 +111,26 @@ public class WordCount {
           type: 'quiz',
           content: {
             kind: 'choice',
-            question: '需要“保留插入顺序，并允许重复元素”，应该选哪个接口？',
-            options: ['`Set`', '`List`', '`Map`', '`Queue`'],
+            question: '关于 Java 集合框架的继承关系，下面哪句话是正确的？',
+            options: [
+              '`List`、`Set`、`Map` 全都继承自 `Collection` 接口',
+              '`List` 和 `Set` 继承自 `Collection`，而 `Map` 是独立接口、不继承 `Collection`',
+              '`ArrayList` 继承自 `HashMap`',
+              '`Map` 允许放入两个完全相等（`equals` 为真）的 Key',
+            ],
             answerIndex: 1,
-            explanation: 'List 有序且允许重复。Set 去重；Map 是键值映射；Queue 关注出队顺序而不是按下标访问。',
+            explanation: '`Collection` 代表“一兜单件元素”（`add(E)`），而 `Map` 代表“成对的键值映射”（`put(K, V)`），方法签名完全不同，因此 `Map` 自成一派；向 `Map` 里 `put` 重复的 Key 会用新 Value 覆盖旧 Value。',
+          },
+        },
+        {
+          id: 'c7l1-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'fill',
+            question: '已知空的 `Map<String, Integer> m = new HashMap<>();`，先执行 `m.put("a", 10);`，再执行 `m.put("a", 25);`，此时 `m.get("a")` 的结果是多少？',
+            answers: ['25'],
+            placeholder: '填写最终整数',
+            explanation: '`Map` 的 Key 是唯一的：对同一个 Key 再次 `put` 会用新值 `25` 覆盖原来的旧值 `10`（顺便一提，`put` 方法那一次的返回值其实是刚被顶替掉的旧值 `10`）。',
           },
         },
         {
@@ -125,11 +138,11 @@ public class WordCount {
           type: 'coding',
           content: {
             exerciseId: 'c7l1-unique',
-            task: '读入 n 个单词，输出去重后的单词数量。',
+            task: '读入整数 `n` 和随后的 `n` 个单词，输出其中不重复单词的个数。',
             io: `输入：n，随后 n 个单词（空白分隔）
 输出：不同单词的数量
-样例：输入 "3 a b a" → 输出 2
-约束：n ≥ 0；只统计不同单词。`,
+样例：输入 "4 a b a c" → 输出 3
+约束：n ≥ 0；只统计不同单词数。`,
             skeleton: `import java.util.HashSet;
 import java.util.Scanner;
 import java.util.Set;
@@ -139,13 +152,13 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
         Set<String> words = new HashSet<>();
-        // 读入 n 个单词并加入集合
+        // 循环读入 n 个单词加入 words
         System.out.println(words.size());
     }
 }`,
             hints: [
-              '概念回顾：Set 自动去重，size() 返回不同元素数量。',
-              '解题方向：循环 n 次，把 `scanner.next()` 加入 HashSet。',
+              '概念回顾：`Set` 会自动过滤掉已经存在的元素，`words.size()` 就是不同单词的总数。',
+              '解题方向：循环 `n` 次，每次 `words.add(scanner.next());`。',
               '关键 API：`Set.add`、`Set.size`。',
             ],
             tests: [
@@ -156,13 +169,13 @@ public class Main {
                 expectedStdout: '3\n',
               },
               {
-                label: '没有单词',
+                label: '0 个单词',
                 kind: 'edge',
                 stdin: '0\n',
                 expectedStdout: '0\n',
               },
               {
-                label: '全部重复',
+                label: '全部一模一样',
                 kind: 'tricky',
                 stdin: '3 x x x\n',
                 expectedStdout: '1\n',
@@ -184,7 +197,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              'HashSet 用 equals / hashCode 判断重复，重复 add 不会改变 size。这里只需要数量，不需要顺序，所以 HashSet 足够。',
+              '`String` 已经正确实现了 `hashCode` 与 `equals`，塞进 `HashSet` 时重复项会被自动忽略，最终 `size()` 即去重计数。',
           },
         },
         {
@@ -194,19 +207,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：List 有序可重复、Set 去重、Map 按键映射；Map 不属于 Collection。',
+                text: '**三秒选型口诀**：要排队留重复选 `List`（`ArrayList`）；要去重查存在选 `Set`（`HashSet`）；要凭键查值选 `Map`（`HashMap`）。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：先按“顺序 / 去重 / 键查找”选接口，再按性能与排序需求选实现。',
+                text: '**面向接口声明变量**：写 `List<User> list = new ArrayList<>();`，别把变量死死绑在具体类名 `ArrayList<User>` 上。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：变量声明为接口类型（List / Set / Map），实现只出现在创建对象处。',
+                text: '**提防 Map.get 返回 null**：查不到 Key 时返回 `null`，配合包装类运算前善用 `getOrDefault(key, defaultValue)`。',
               },
               {
                 kind: 'scenario',
-                text: 'List 与 Set 展示重复处理差异；Map 展示键查找与词频统计。',
+                text: '页面点击轨迹用 `List` 记全量、转 `LinkedHashSet` 看独立页面；词频统计用 `HashMap` + `getOrDefault` 一行累加。',
               },
             ],
           },
@@ -217,19 +230,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'List<String> list = new ArrayList<>();\nlist.get(10);  // 只有 3 个元素',
-                why: '下标越界抛 IndexOutOfBoundsException。',
-                right: '用 size() 判断边界；下标范围是 0 ~ size()-1。',
+                wrong: 'Map<String, Integer> map = new HashMap<>();\nint next = map.get("score") + 1;',
+                why: '`"score"` 还没存过，`map.get` 返回 `null`，紧接着 `+ 1` 触发自动拆箱当场抛 `NullPointerException`！',
+                right: 'int next = map.getOrDefault("score", 0) + 1;',
               },
               {
-                wrong: 'Map<String, Integer> map = new HashMap<>();\nint count = map.get("java") + 1;',
-                why: 'key 不存在时 get 返回 null，自动拆箱抛 NPE。',
-                right: '用 `getOrDefault(key, 0) + 1`，或先判空。',
+                wrong: 'List<int> nums = new ArrayList<>(); // 编译报错！',
+                why: 'Java 泛型集合只能装对象引用，不能直接写基本类型 `int`。',
+                right: 'List<Integer> nums = new ArrayList<>();',
               },
               {
-                wrong: '认为 HashSet 的输出顺序稳定。',
-                why: 'HashSet 不保证顺序，迭代顺序取决于哈希与容量。',
-                right: '需要顺序用 LinkedHashSet（插入顺序）或 TreeSet（排序）。',
+                wrong: '把数据塞进 HashSet 后，指望遍历出来的顺序和塞进去的顺序一致。',
+                why: '`HashSet` 按哈希桶散列存放，遍历顺序看起来乱序且扩容后还会变！',
+                right: '既要去重又要保留插入顺序，改用 `new LinkedHashSet<>()`。',
               },
             ],
           },
@@ -240,40 +253,41 @@ public class Main {
       id: 'c7l2',
       chapter: 7,
       title: 'ArrayList 与 LinkedList 的复杂度',
-      summary: 'ArrayList 随机访问快、尾部追加快；LinkedList 头尾操作快但随机访问慢。默认选 ArrayList。',
+      summary: '95% 的列表场景无脑选 ArrayList；搞清“连续排座”和“手拉手寻人”的底层画面，不用死记大 O 表格。',
       steps: [
         {
           id: 'c7l2-s1',
           type: 'goal',
           content: {
-            text: '你能根据操作类型选择 ArrayList 或 LinkedList，并解释下标访问、尾部追加、中间插入的复杂度差异。',
-            checklist: ['知道 ArrayList 是动态数组', '知道 LinkedList 随机访问 O(n)', '知道中间插入为什么慢'],
+            text: '看透 `ArrayList`（动态数组）和 `LinkedList`（双向链表）在内存里长什么样，明白为什么实战中几乎一边倒地推荐 `ArrayList` 和 `ArrayDeque`。',
+            checklist: [
+              '说出 ArrayList 按下标 get(i) 为什么能一步到位 O(1)',
+              '明白为什么对 LinkedList 写 for + get(i) 会慢成灾难 O(n²)',
+              '知道需要双端队列/栈时优先用 ArrayDeque 而不是 Stack 或 LinkedList',
+            ],
           },
         },
         {
           id: 'c7l2-s2',
           type: 'concept',
           content: {
-            title: '底层结构决定操作成本',
+            title: '电影院连排座位 vs 铁索连环船',
             paragraphs: [
-              '`ArrayList` 用连续数组存储元素；按下标访问是 O(1)，尾部追加平均 O(1)，但中间插入 / 删除要移动后续元素，O(n)。',
-              '`LinkedList` 用双向链表；头尾插入 / 删除是 O(1)，按下标访问必须从头或尾走，O(n)。',
-              '链表每个节点额外保存前后指针，内存开销更大，缓存局部性也更差。',
-              '绝大多数业务场景用 `ArrayList`；需要队列 / 栈语义时，通常优先 `ArrayDeque`，而不是 LinkedList。',
-              'Go 的 slice 类似动态数组；Python 的 list 也是动态数组，随机访问快、中间插入慢。',
-              '复杂度是渐近描述；元素很少时差异可能感知不到，不要为了“理论最优”牺牲可读性。',
+              '很多面试题爱问 `ArrayList` 和 `LinkedList` 的区别，其实只要脑子里有两幅画面就永远忘不掉：',
+              '**`ArrayList` 就像电影院编号整齐的一排连座**（底层就是一个 `Object[]` 连续数组，满了自动按 **1.5 倍**换个大影厅拷过去，跟 Go 的 `slice` 一模一样）：你想找第 500 号座位（`list.get(500)`），拿首地址做一次乘法一步就到了（**`O(1)`**）；往队尾加人也很快（平均 **`O(1)`**）。唯独往**排头或正中间硬塞一个人**（`list.add(0, x)`）麻烦——后面几百个人全得起身往后挪一个座（**`O(n)`**）。',
+              '**`LinkedList` 则像零散漂在湖面上、只靠铁链前后相连的小船**（双向链表，每个节点带着 `prev` 和 `next` 两个指针）：在队伍最头或最尾挂一艘新船很快（`addFirst / removeFirst` 是 **`O(1)`**）；可一旦你想找第 500 艘船（`list.get(500)`），没法飞过去，只能从第 1 艘船顺着铁链一艘一艘数过去（**`O(n)`**）！而且每艘小船都要额外背两个指针对象头，既费内存又对 CPU 缓存极不友好。',
+              '**实战一句话结论**：日常列表 **95% 以上直接用 `ArrayList`**；哪怕真需要频繁在头尾进出的队列或栈，JDK 官方也更推荐用基于循环数组的 **`ArrayDeque`**，比 `LinkedList` 更快更省内存！',
             ],
             table: {
-              headers: ['操作', 'ArrayList', 'LinkedList'],
+              headers: ['操作动作', 'ArrayList（连续动态数组）', 'LinkedList（双向链表）'],
               rows: [
-                ['按下标 get(i)', 'O(1)', 'O(n)'],
-                ['尾部 add', '平均 O(1)', 'O(1)'],
-                ['中间 add / remove', 'O(n)', '定位 O(n)，改链 O(1)'],
-                ['头部 add / remove', 'O(n)', 'O(1)'],
-                ['内存', '紧凑', '每节点额外指针'],
+                ['按下标读 `get(i)`', '**`O(1)` 极快**（直接算偏移）', '**`O(n)` 慢**（从头/尾挨个数节点）'],
+                ['往末尾追加 `add(e)`', '均摊 **`O(1)`**（偶尔 1.5 倍扩容）', '**`O(1)`**（但每次都要 `new Node` 节点对象）'],
+                ['往正中间插删 `add(i, e)`', '**`O(n)`**（整块内存后移拷贝）', '总计仍是 **`O(n)`**（改指针虽 `O(1)`，但数到第 `i` 个位置要先花 `O(n)`！）'],
+                ['往排头插删 `addFirst/add(0,e)`', '**`O(n)`**（全员后移）', '**`O(1)`**（若做队列建议优先选 `ArrayDeque`）'],
               ],
             },
-            note: 'LinkedList 的“插入 O(1)”只算改链；找到插入位置仍然要 O(n)。',
+            note: '如果你大概知道待会儿要塞进 10000 条数据，创建时顺手写 `new ArrayList<>(10000)` 预留好座位，连中途扩容搬家的开销都能彻底省掉！',
           },
         },
         {
@@ -282,53 +296,53 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：ArrayList 的下标访问与头部插入',
+                name: '场景 1：ArrayList 秒读任意下标与指定位置插入',
                 code: `import java.util.ArrayList;
 import java.util.List;
 
-public class ArrayListDemo {
+public class ArrayListOpsDemo {
     public static void main(String[] args) {
-        List<Integer> nums = new ArrayList<>();
+        List<Integer> squares = new ArrayList<>(8);
         for (int i = 0; i < 5; i++) {
-            nums.add(i * i);
+            squares.add(i * i);
         }
-        System.out.println(nums.get(3));
-        nums.add(0, -1);
-        System.out.println(nums);
+        System.out.println("下标 3 的元素：" + squares.get(3));
+        squares.add(0, -1);
+        System.out.println("排头插入后：" + squares);
     }
 }`,
-                output: '9\n[-1, 0, 1, 4, 9]',
+                output: '下标 3 的元素：9\n排头插入后：[-1, 0, 1, 4, 9, 16]',
                 lineNotes: {
-                  8: '依次追加 0、1、4、9、16。',
-                  10: '下标 3 对应 9，O(1) 访问。',
-                  11: '在头部插入 -1；ArrayList 需要把后面元素整体后移，O(n)。',
-                  12: '插入后顺序整体后移。',
+                  6: '预留初始容量 `8`（注意此时 `squares.size()` 仍然是 `0`，容量不等于元素个数！）。',
+                  10: '`get(3)` 直接取第 4 个元素 `9`，`O(1)` 一步到位。',
+                  11: '`add(0, -1)` 把 `-1` 插到最前面，后面的 `0, 1, 4, 9, 16` 自动依次往后挪一位。',
                 },
-                takeaway: '**一般规则**：频繁按下标读取、主要在尾部追加，用 ArrayList；频繁头部插入要意识到 O(n) 成本。',
+                takeaway: '**区分容量（capacity）与大小（size）**：`new ArrayList<>(8)` 只是备了 8 把空椅子，`size()` 依然是 `0`，此时直接 `get(0)` 会报越界！',
               },
               {
-                name: '场景 2：LinkedList 作为双端队列',
-                code: `import java.util.LinkedList;
+                name: '场景 2：头尾进出排队——用 ArrayDeque 当双端队列',
+                code: `import java.util.ArrayDeque;
+import java.util.Deque;
 
-public class LinkedListDemo {
+public class DequeDemo {
     public static void main(String[] args) {
-        LinkedList<String> queue = new LinkedList<>();
-        queue.addFirst("B");
-        queue.addFirst("A");
-        System.out.println(queue);
-        System.out.println(queue.removeLast());
-        System.out.println(queue);
+        Deque<String> tasks = new ArrayDeque<>();
+        tasks.addLast("普通任务1");
+        tasks.addLast("普通任务2");
+        tasks.addFirst("紧急加塞任务");
+
+        while (!tasks.isEmpty()) {
+            System.out.println("执行：" + tasks.pollFirst());
+        }
     }
 }`,
-                output: '[A, B]\nB\n[A]',
+                output: '执行：紧急加塞任务\n执行：普通任务1\n执行：普通任务2',
                 lineNotes: {
-                  5: 'LinkedList 实现 Deque，可作为双端队列。',
-                  6: '从头部加入 B。',
-                  7: '再从头部加入 A。',
-                  9: '从尾部取出 B。',
-                  10: '队列剩下 A。',
+                  6: '`Deque`（双端队列）两头都能进出，底层用循环数组 `ArrayDeque` 实现，头尾操作全都是真 `O(1)`。',
+                  9: '`addFirst` 直接插到队头，不用像 `ArrayList` 那样挪动后面所有人。',
+                  12: '`pollFirst()` 从队头取出并移除（队列空时返回 `null`）。',
                 },
-                takeaway: '**一般规则**：需要头尾两端操作时用 Deque 语义；实际项目优先 ArrayDeque。',
+                takeaway: '**告别老古董 Stack**：JDK 1.0 留下的 `java.util.Stack` 性能差，写栈（`push/pop`）或队列（`offer/poll`）在 JDK 1.8 一律用 `ArrayDeque`！',
               },
             ],
           },
@@ -338,10 +352,26 @@ public class LinkedListDemo {
           type: 'quiz',
           content: {
             kind: 'choice',
-            question: '哪个实现按下标 `get(i)` 访问的平均复杂度是 O(1)？',
-            options: ['`LinkedList`', '`ArrayList`', '`HashSet`', '`TreeMap`'],
-            answerIndex: 1,
-            explanation: 'ArrayList 底层是数组，可按偏移直接定位；LinkedList 必须沿链走到第 i 个节点。',
+            question: '把 5 万个元素装进 `LinkedList<String> list`，然后写 `for (int i = 0; i < list.size(); i++) { sum += list.get(i).length(); }`，会发生什么？',
+            options: [
+              '和 `ArrayList` 一样快，几毫秒跑完',
+              '编译报错，`LinkedList` 没有 `get(i)` 方法',
+              '慢得像卡死一样！因为每轮 `list.get(i)` 都要顺着链表重数一遍，总耗时退化成平方级 `O(n²)`',
+              '抛出 `ConcurrentModificationException`',
+            ],
+            answerIndex: 2,
+            explanation: '这是线上真实出现过的性能事故！`LinkedList` 虽然提供了 `get(i)`，但每次调用都要从头（或尾）走最多一半链表，5 万次循环下来走了好几亿步指针！遍历链表只能用增强 `for (String s : list)` 或 `Iterator`。',
+          },
+        },
+        {
+          id: 'c7l2-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'fill',
+            question: '执行 `List<String> list = new ArrayList<>(100);` 之后，立刻打印 `list.size()`，输出的整数是多少？',
+            answers: ['0'],
+            placeholder: '填写整数',
+            explanation: '传给构造器的 `100` 是底层预分配数组的**容量（capacity）**，还没 `add` 任何元素前，列表里的实际元素个数 `size()` 永远是 **`0`**！',
           },
         },
         {
@@ -349,11 +379,11 @@ public class LinkedListDemo {
           type: 'coding',
           content: {
             exerciseId: 'c7l2-reverse',
-            task: '读入 n 个整数，存入 ArrayList，按相反顺序逐行输出。',
+            task: '读入 `n` 个整数存入 `ArrayList`，利用 `ArrayList` 高效的 `get(i)` 下标访问，按**倒序**每行输出一个整数。',
             io: `输入：n，随后 n 个整数
 输出：倒序后的每个整数，各占一行
 样例：输入 "3 1 2 3" → 输出 3 换行 2 换行 1
-约束：n ≥ 1；用下标访问。`,
+约束：n ≥ 1；按下标倒序遍历输出。`,
             skeleton: `import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -362,17 +392,17 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
-        List<Integer> nums = new ArrayList<>();
+        List<Integer> nums = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             nums.add(scanner.nextInt());
         }
-        // 从最后一个下标走到 0
+        // 从最后一个下标 nums.size() - 1 倒着走到 0 并逐行打印
     }
 }`,
             hints: [
-              '概念回顾：ArrayList 支持 O(1) 下标访问，`size()-1` 是最后一个下标。',
-              '解题方向：for 从 n-1 递减到 0，输出 nums.get(i)。',
-              '关键 API：`List.get`、`List.size`。',
+              '概念回顾：`ArrayList` 的最后一个合法下标是 `nums.size() - 1`，第一个下标是 `0`。',
+              '解题方向：写 `for (int i = nums.size() - 1; i >= 0; i--)`，打印 `nums.get(i)`。',
+              '关键 API：`nums.get(i)`。',
             ],
             tests: [
               {
@@ -382,13 +412,13 @@ public class Main {
                 expectedStdout: '3\n2\n1\n',
               },
               {
-                label: '只有一个数字',
+                label: '单个数字',
                 kind: 'edge',
                 stdin: '1 5\n',
                 expectedStdout: '5\n',
               },
               {
-                label: '含负数',
+                label: '包含负数与 0',
                 kind: 'tricky',
                 stdin: '4 -1 0 7 -2\n',
                 expectedStdout: '-2\n7\n0\n-1\n',
@@ -402,17 +432,17 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
-        List<Integer> nums = new ArrayList<>();
+        List<Integer> nums = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             nums.add(scanner.nextInt());
         }
-        for (int i = n - 1; i >= 0; i--) {
+        for (int i = nums.size() - 1; i >= 0; i--) {
             System.out.println(nums.get(i));
         }
     }
 }`,
             answerWhy:
-              'ArrayList 的下标访问是 O(1)，倒序循环直接 get 即可。LinkedList 也能写，但每次 get 都要走链，整体会退化为 O(n²)。',
+              '`ArrayList` 按下标随机读取每次都是 `O(1)`，从 `size() - 1` 递减到 `0` 总耗时严格为线性 `O(n)`。',
           },
         },
         {
@@ -422,19 +452,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：ArrayList = 动态数组，随机访问 O(1)；中间插入 / 删除 O(n)。',
+                text: '**日常默认选 ArrayList**：连续内存紧凑、CPU 缓存友好、按下标随机读 `O(1)`、尾部追加均摊 `O(1)`；已知大致规模时传初始容量减少扩容。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：LinkedList = 双向链表，头尾操作 O(1)；按下标访问 O(n)。',
+                text: '**双端队列/栈选 ArrayDeque**：需要频繁在队头和队尾同时进出时，`ArrayDeque` 比 `LinkedList` 和老旧的 `Stack` 都更优秀。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：默认用 ArrayList；需要队列 / 栈优先 ArrayDeque，而不是盲目选 LinkedList。',
+                text: '**严禁对 LinkedList 用下标循环**：链表随机定位是 `O(n)`，套在 `for` 循环里调 `get(i)` 会直接劣化成 `O(n²)`。',
               },
               {
                 kind: 'scenario',
-                text: 'ArrayList 展示下标读取与头部插入；LinkedList 展示双端队列操作。',
+                text: '平方数列表展示了 `ArrayList` 的随机读取与头部插入位移；任务调度展示了 `ArrayDeque` 头尾进出的加塞能力。',
               },
             ],
           },
@@ -445,19 +475,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'LinkedList<String> list = new LinkedList<>();\nfor (int i = 0; i < list.size(); i++) { list.get(i); }',
-                why: '每次 get 都从头走链，整体 O(n²)。',
-                right: '随机访问用 ArrayList；LinkedList 用迭代器或增强 for。',
+                wrong: 'LinkedList<User> users = ...;\nfor (int i = 0; i < users.size(); i++) {\n    process(users.get(i));\n}',
+                why: '把链表当数组按下标遍历，数据量一上万 CPU 直接飙高卡死。',
+                right: '改用 `ArrayList`，或用增强 `for (User u : users)`（底层走链表指针一步步往后滑，保持 `O(n)`）。',
               },
               {
-                wrong: '在 ArrayList 头部循环 add(0, x)。',
-                why: '每次插入都要移动全部元素，整体 O(n²)。',
-                right: '尾部追加；必须头部累积时考虑 Deque。',
+                wrong: 'List<Integer> list = new ArrayList<>(10);\nlist.set(0, 42); // IndexOutOfBoundsException！',
+                why: '初始容量 `10` 不代表里面已经有 10 个元素！此时 `size()` 是 `0`，`set(0, ...)` 只能修改已存在下标的元素。',
+                right: '添加新元素应该调 `list.add(42)`。',
               },
               {
-                wrong: '认为 LinkedList 插入永远是 O(1)。',
-                why: '只有已经定位到节点时改链才是 O(1)；查找位置仍是 O(n)。',
-                right: '把定位成本算进去再选实现。',
+                wrong: 'ArrayDeque<String> dq = new ArrayDeque<>();\ndq.addLast(null); // NullPointerException！',
+                why: '`ArrayDeque` 内部用 `null` 标记空槽位，所以明确**禁止存入 `null` 元素**。',
+                right: '队列中不要存 `null`（用空对象或 `Optional` 代替）。',
               },
             ],
           },
@@ -468,38 +498,40 @@ public class Main {
       id: 'c7l3',
       chapter: 7,
       title: 'HashSet / TreeSet 与 HashMap / TreeMap',
-      summary: '哈希实现平均 O(1) 但无序、依赖 hashCode/equals；树实现有序、O(log n)，要求可比较。',
+      summary: '追求极速查找用 Hash（O(1) 但乱序），要求自动按大小排好序用 Tree（红黑树 O(log n)），想要记住插入先后用 LinkedHash。',
       steps: [
         {
           id: 'c7l3-s1',
           type: 'goal',
           content: {
-            text: '你能在哈希实现与树实现之间做选择，解释 hashCode 对 HashMap 的影响，并知道排序集合对元素的要求。',
-            checklist: ['知道 HashSet 无序', '知道 TreeSet / TreeMap 按排序规则', '知道自定义 key 必须正确实现 equals / hashCode'],
+            text: '搞懂 JDK 1.8 里 `HashMap`（数组 + 链表 + 红黑树）是怎么干活的，并能在 `Hash`、`LinkedHash`、`Tree` 三兄弟之间精准对号入座。',
+            checklist: [
+              '看懂 JDK 1.8 HashMap 哈希桶 + 冲突链表/红黑树的结构',
+              '分清无序极速（Hash）、保插入序（LinkedHash）、自动排序（Tree）',
+              '知道往 TreeSet/TreeMap 塞自定义对象必须提供比较规则（Comparable / Comparator）',
+            ],
           },
         },
         {
           id: 'c7l3-s2',
           type: 'concept',
           content: {
-            title: '哈希 vs 排序树',
+            title: 'Hash、LinkedHash、Tree 三兄弟怎么挑？',
             paragraphs: [
-              '`HashSet` / `HashMap` 用哈希表：平均 O(1) 查找，不保证顺序，依赖元素的 `hashCode` 与 `equals`。',
-              '`TreeSet` / `TreeMap` 用红黑树：O(log n) 查找，按自然顺序或 Comparator 排序。',
-              'TreeSet 的元素必须实现 `Comparable`，或在构造时提供 `Comparator`；TreeMap 的 key 同理。',
-              'HashMap 允许一个 null key；TreeMap 不允许 null key（自然排序无法比较 null）。HashSet 允许 null，TreeSet 不允许。',
-              '自定义对象作为 key 时，equals / hashCode 写错会导致“放进去却查不到”，第 5 章已经演示。',
-              '需要“按 key 排序遍历”用 TreeMap；只需要快速查找用 HashMap。',
+              '`Set` 和 `Map` 各自都有名字前缀完全对应的三兄弟（其实 **`HashSet` 底层就是拿一个 `HashMap` 当底座**，把元素存成 Key、Value 填个假占位对象，`TreeSet` 底层同理就是个 `TreeMap`！）：',
+              '① **`HashMap` / `HashSet`（追求最快速度，不管顺序）**：在 **JDK 1.8** 里，`HashMap` 底层是**“哈希桶数组 + 链表 + 红黑树”**——存数据时先对 Key 的 `hashCode()` 做高位扰动并算出桶下标，桶是空的就直接坐下；要是碰巧和别的 Key 撞进同一个桶（哈希冲突），就拉出一条单向链表挂在后面；如果冲突太猛导致**单条链表长度达到 `8` 且总桶数达到 `64`**，JDK 1.8 会自动把这条长链表升级成**红黑树**，把最坏查找时间从 `O(n)` 救回 `O(log n)`！平均查找只需 **`O(1)`**，但遍历出来没有任何顺序保证。',
+              '② **`LinkedHashMap` / `LinkedHashSet`（既要 `O(1)` 快，又要记住谁先来谁后到）**：在 `HashMap` 的基础上额外穿了一根双向链表记住插入顺序，遍历出来严格按照你 `put / add` 的先后顺序。',
+              '③ **`TreeMap` / `TreeSet`（要求 Key 时刻按大小/字典序自动排好队）**：底层直接是一棵**红黑树**，每次增删查都是 **`O(log n)`**。因为树节点要不停比大小决定往左拐还是往右拐，放进去的 Key **必须能比大小**（要么类自身实现 `Comparable`，要么创建 `new TreeMap<>(comparator)` 时传一个比较器，而且**不允许放 `null` Key**，因为 `null` 没法跟别人比大小！）。',
             ],
             table: {
-              headers: ['实现', '顺序', '查找', '对元素的要求'],
+              headers: ['前缀家族', '遍历出来的顺序', '查找/插入速度', '对 Key / 元素的硬性要求'],
               rows: [
-                ['`HashSet` / `HashMap`', '无序', '平均 O(1)', '正确实现 hashCode / equals'],
-                ['`TreeSet` / `TreeMap`', '按排序规则', 'O(log n)', 'Comparable 或 Comparator'],
-                ['`LinkedHashSet` / `LinkedHashMap`', '插入顺序', '平均 O(1)', '同哈希实现'],
+                ['`HashMap` / `HashSet`', '乱序（扩容后还会变）', '**最快 平均 `O(1)`**', '正确重写 `hashCode()` + `equals()`（允许 1 个 `null` Key）'],
+                ['`LinkedHashMap` / `LinkedHashSet`', '**严格保留插入先后顺序**', '**平均 `O(1)`**', '正确重写 `hashCode()` + `equals()`'],
+                ['`TreeMap` / `TreeSet`', '**按大小 / 字典序自动升序（或自定义序）**', '**`O(log n)`**', '实现 `Comparable` 或传 `Comparator`（**严禁 `null` Key**！）'],
               ],
             },
-            note: '哈希实现更快，但顺序不稳定；树实现慢一点，却提供确定顺序与范围查询。',
+            note: '日常开发 90% 的键值表选 `HashMap`；生成签名参数（比如微信/支付宝接口要求所有参数按字母序排列拼接）选 `TreeMap`；做固定容量 LRU 淘汰缓存或保序导出选 `LinkedHashMap`。',
           },
         },
         {
@@ -508,58 +540,62 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：HashSet 去重',
-                code: `import java.util.HashSet;
+                name: '场景 1：HashSet 极速去重与 O(1) 白名单查询',
+                code: `import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 
-public class SetDedupe {
+public class WhitelistDemo {
     public static void main(String[] args) {
-        String[] tags = { "java", "oop", "java", "collection" };
-        Set<String> unique = new HashSet<>();
-        for (String tag : tags) {
-            unique.add(tag);
-        }
-        System.out.println(unique.size());
-        System.out.println(unique.contains("oop"));
+        Set<String> allowIps = new HashSet<>(Arrays.asList(
+                "10.0.0.1", "10.0.0.2", "10.0.0.1"
+        ));
+        System.out.println("白名单条数：" + allowIps.size());
+        System.out.println("10.0.0.2 放行？" + allowIps.contains("10.0.0.2"));
     }
 }`,
-                output: '3\ntrue',
+                output: '白名单条数：2\n10.0.0.2 放行？true',
                 lineNotes: {
-                  6: '数组里有重复标签。',
-                  7: 'HashSet 自动去重。',
-                  9: '重复 add 不会改变集合。',
-                  11: '不同标签数量是 3。',
-                  12: 'contains 按 hashCode / equals 查找，平均 O(1)。',
+                  7: '用 JDK 1.8 的 `Arrays.asList(...)` 准备初始名单喂给 `HashSet`，重复的 `"10.0.0.1"` 自动合并。',
+                  11: '`allowIps.contains(...)` 走哈希定位只需 `O(1)`！如果白名单有 1 万个 IP，用 `ArrayList.contains` 每次得挨个扫 1 万遍，换 `HashSet.contains` 一步就命中。',
                 },
-                takeaway: '**一般规则**：只需要去重与快速成员判断，用 HashSet；不要依赖它的迭代顺序。',
+                takeaway: '**高频性能优化点**：但凡代码里出现“反复在列表里调 `list.contains(x)` 查在不在”，立刻把那个列表换成 `HashSet`！',
               },
               {
-                name: '场景 2：TreeMap 按键排序输出',
+                name: '场景 2：TreeMap 自动按 Key 字典序排好并查最近区间',
                 code: `import java.util.Map;
 import java.util.TreeMap;
 
-public class SortedScores {
+public class SortedParamDemo {
     public static void main(String[] args) {
-        TreeMap<String, Integer> scores = new TreeMap<>();
-        scores.put("Bob", 80);
-        scores.put("Ada", 95);
-        scores.put("Cy", 70);
+        TreeMap<String, String> params = new TreeMap<>();
+        params.put("timestamp", "1700000000");
+        params.put("appId", "wx123");
+        params.put("nonce", "abc");
 
-        for (Map.Entry<String, Integer> entry : scores.entrySet()) {
+        for (Map.Entry<String, String> entry : params.entrySet()) {
             System.out.println(entry.getKey() + "=" + entry.getValue());
         }
     }
 }`,
-                output: 'Ada=95\nBob=80\nCy=70',
+                output: 'appId=wx123\nnonce=abc\ntimestamp=1700000000',
                 lineNotes: {
-                  6: 'TreeMap 的 key 按自然顺序（字典序）排序。',
-                  7: '插入顺序是 Bob、Ada、Cy，但遍历时不会按插入顺序。',
-                  11: 'entrySet 同时拿到 key 与 value。',
-                  12: '遍历结果按 key 升序输出。',
+                  6: '故意乱序塞入 `timestamp`、`appId`、`nonce`。',
+                  11: '遍历 `Map` 最高效的姿势是遍历 `entrySet()`，一次同时拿到钥匙 `getKey()` 和值 `getValue()`（避免先拿 `keySet` 再调 `map.get` 查第二遍）。',
+                  12: '因为 `String` 实现了字典序 `Comparable`，打印出来自动按 `a → n → t` 整整齐齐排好！',
                 },
-                takeaway: '**一般规则**：需要按键排序或范围查询用 TreeMap；插入顺序稳定用 LinkedHashMap。',
+                takeaway: '**遍历 Map 的标准姿势**：需要同时读 Key 和 Value 时，优先遍历 `map.entrySet()`（或 Java 8 的 `map.forEach((k, v) -> ...)`）。',
               },
             ],
+          },
+        },
+        {
+          id: 'c7l3-lab',
+          type: 'lab',
+          content: {
+            labId: 'hashmap-buckets',
+            title: 'HashMap 哈希桶寻址与冲突实验台',
+            intro: '先在默认模式下点「插入冲突 Key」观察同一个桶里是怎么拉出链表的；再切到右边「忘了写 hashCode()」模式点查找，亲眼看看刚放进去的数据是怎么在眼皮底下丢掉的！',
           },
         },
         {
@@ -567,10 +603,25 @@ public class SortedScores {
           type: 'quiz',
           content: {
             kind: 'choice',
-            question: '需要按 key 的字典序遍历一个 Map，应选哪个实现？',
-            options: ['`HashMap`', '`TreeMap`', '`HashSet`', '`ArrayList`'],
+            question: '在 JDK 1.8 中，当 `HashMap` 某一个桶里的冲突链表越拉越长时，满足什么条件会自动转化成红黑树？',
+            options: [
+              '只要桶里有 2 个元素发生冲突就立刻变红黑树',
+              '单条链表长度达到 `8`，且当前桶数组总容量达到 `64`（若桶数不足 64 会优先扩容桶数组）',
+              '`HashMap` 永远只用链表，只有 `TreeMap` 才用红黑树',
+              '元素总数超过 100 时整个 `HashMap` 变成 `TreeMap`',
+            ],
             answerIndex: 1,
-            explanation: 'TreeMap 按 key 的自然顺序或 Comparator 排序；HashMap 无序；HashSet / ArrayList 不是 Map。',
+            explanation: 'JDK 1.8 对 `HashMap` 的经典升级！桶数组还很小时（`< 64`）扩容就能把冲突散开；只有桶数组已经 `>= 64` 且某条链表长度仍 `>= 8` 时，才把那一个桶树化成红黑树防恶意哈希碰撞退化。',
+          },
+        },
+        {
+          id: 'c7l3-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'judge',
+            statement: '`HashMap` 允许存入 1 个为 `null` 的 Key，所以 `TreeMap` 也同样允许执行 `treeMap.put(null, "val")`。',
+            answer: false,
+            explanation: '`HashMap` 把 `null` Key 特殊规定哈希值为 `0` 放进 0 号桶；但 `TreeMap` 每次插入都要调用比较逻辑（`key.compareTo(...)`）给节点排大小位置，传入 `null` Key 会直接抛出 `NullPointerException`！',
           },
         },
         {
@@ -578,9 +629,9 @@ public class SortedScores {
           type: 'coding',
           content: {
             exerciseId: 'c7l3-sorted',
-            task: '读入 n 个单词，输出去重后按字典序排序的结果，用空格连接。',
+            task: '读入 `n` 个单词，利用 `TreeSet` 自动去重并按字典序升序排列，最后用单个空格连接成一行输出。',
             io: `输入：n，随后 n 个单词
-输出：去重并排序后的单词，空格分隔
+输出：去重并按字典序排好后的单词，单个空格分隔
 样例：输入 "5 banana apple banana cherry apple" → 输出 apple banana cherry
 约束：n ≥ 1；使用 TreeSet。`,
             skeleton: `import java.util.Scanner;
@@ -592,18 +643,17 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
         Set<String> words = new TreeSet<>();
-        // 读入单词并加入 TreeSet
-        // 输出空格连接
+        // 读入 n 个单词加入 TreeSet，并用空格连接输出
     }
 }`,
             hints: [
-              '概念回顾：TreeSet 自动去重并按自然顺序排列。',
-              '解题方向：加入全部单词后遍历 TreeSet，用 StringBuilder 连接。',
-              '关键 API：`TreeSet`、`String.join` 或 `StringBuilder`。',
+              '概念回顾：`TreeSet<String>` 会在 `add` 时自动去重，且迭代顺序天然就是字典升序。',
+              '解题方向：循环读完后，直接用 Java 8 的 `String.join(" ", words)` 就能把任意 `Iterable<String>` 用空格拼好！',
+              '关键 API：`TreeSet.add`、`String.join(" ", words)`。',
             ],
             tests: [
               {
-                label: '去重后排序',
+                label: '乱序且含重复单词',
                 kind: 'normal',
                 stdin: '5 banana apple banana cherry apple\n',
                 expectedStdout: 'apple banana cherry\n',
@@ -615,7 +665,7 @@ public class Main {
                 expectedStdout: 'solo\n',
               },
               {
-                label: '输入本来是逆序',
+                label: '完全逆序输入',
                 kind: 'tricky',
                 stdin: '3 c b a\n',
                 expectedStdout: 'a b c\n',
@@ -637,7 +687,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              'TreeSet 在加入时去重，并按字典序维护顺序；遍历它即可得到排序结果。`String.join` 负责空格连接，避免末尾多空格。',
+              '`TreeSet` 一步包办了去重与红黑树字典序维护；JDK 1.8 的 `String.join(" ", words)` 接收任意 `CharSequence` 集合并用分隔符优雅拼接。',
           },
         },
         {
@@ -647,19 +697,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：哈希实现平均 O(1)、无序，依赖 equals / hashCode；树实现 O(log n)、有序。',
+                text: '**三兄弟对号入座**：默认只求快用 `HashMap / HashSet`；要保留插入顺序用 `LinkedHashMap / LinkedHashSet`；要按 Key 大小自动排序用 `TreeMap / TreeSet`。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：TreeSet / TreeMap 的元素必须可比较；不可比较会抛 ClassCastException。',
+                text: '**两套底层凭据别搞混**：`Hash` 家族认的是 `hashCode() + equals()`；`Tree` 家族认的是 `Comparable.compareTo` 或传入的 `Comparator`（且拒绝 `null`）。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：需要插入顺序用 LinkedHashSet / LinkedHashMap；需要排序用 Tree 实现。',
+                text: '**高频查在不在换 Set**：把大数据量的白名单/黑名单从 `List` 换成 `HashSet`，`contains` 查询直接从 `O(n)` 质变到 `O(1)`。',
               },
               {
                 kind: 'scenario',
-                text: 'HashSet 展示去重与 contains；TreeMap 展示按 key 排序遍历。',
+                text: 'IP 白名单利用 `HashSet` 秒级判存；接口参数利用 `TreeMap` 自动按字母序规整输出。',
               },
             ],
           },
@@ -670,19 +720,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: '把可变对象作为 HashMap 的 key，之后修改参与 hashCode 的字段。',
-                why: '哈希值变化后，对象留在旧桶，get / remove 找不到它。',
-                right: 'key 使用不可变字段或不可变对象。',
+                wrong: 'class User { String name; }\nSet<User> set = new TreeSet<>();\nset.add(new User()); // 运行时直接炸 ClassCastException！',
+                why: '`User` 既没实现 `Comparable` 接口，建 `TreeSet` 时也没传 `Comparator` 比较器，红黑树不知道怎么比大小！',
+                right: 'Set<User> set = new TreeSet<>((a, b) -> a.name.compareTo(b.name));',
               },
               {
-                wrong: 'TreeSet<Person> 直接加入没有实现 Comparable 的 Person。',
-                why: 'TreeSet 需要比较元素大小，运行时抛 ClassCastException。',
-                right: '实现 Comparable，或给 TreeSet 传入 Comparator。',
+                wrong: 'for (String k : map.keySet()) {\n    String v = map.get(k); // 白白多查了一遍哈希表\n}',
+                why: '已经遍历拿到 Key 了又回头去 `map.get(k)` 再算一次哈希查 Value，纯粹浪费功夫。',
+                right: '遍历 `for (Map.Entry<String, String> e : map.entrySet())` 或 `map.forEach((k, v) -> ...)`。',
               },
               {
-                wrong: '依赖 HashMap 的遍历顺序做业务逻辑。',
-                why: '顺序由哈希与容量决定，不稳定。',
-                right: '需要顺序用 LinkedHashMap / TreeMap，或显式排序。',
+                wrong: '多线程并发同时往同一个 HashMap 里 put 数据。',
+                why: '`HashMap` 不是线程安全的！多线程并发扩容写入会导致数据丢失甚至内部节点错乱（并发场景请用 `ConcurrentHashMap`）。',
+                right: '跨线程共享键值表一律换用 `java.util.concurrent.ConcurrentHashMap`。',
               },
             ],
           },
@@ -692,41 +742,41 @@ public class Main {
     {
       id: 'c7l4',
       chapter: 7,
-      title: '遍历方式、删除元素与集合工具',
-      summary: '普通 for、增强 for、Iterator、forEach 各有适用场景；遍历中删除元素必须用 Iterator 或 removeIf。',
+      title: '遍历方式、删除元素与 JDK 1.8 集合工具',
+      summary: '增强 for 边逛边删必炸并发修改异常，安全删除认准 removeIf / Iterator；同时分清 JDK 1.8 里 Arrays.asList 的“定长陷阱”。',
       steps: [
         {
           id: 'c7l4-s1',
           type: 'goal',
           content: {
-            text: '你能选择合适的遍历方式，在遍历中安全删除元素，并使用 Collections / List.of 等工具。',
-            checklist: ['知道增强 for 不能直接删除', '会用 Iterator.remove / removeIf', '知道 List.of 不可变'],
+            text: '避开集合遍历时直接 `list.remove` 爆炸的头号高频坑，熟练用好 JDK 1.8 的 `removeIf`，并彻底分清 `Arrays.asList`、`Collections.unmodifiableList` 与 `new ArrayList<>(...)` 三者的可变边界。',
+            checklist: [
+              '明白为什么增强 for 里调 list.remove 会抛 ConcurrentModificationException',
+              '首选 JDK 1.8 的 list.removeIf(x -> ...) 一行安全按条件删元素',
+              '牢记 Arrays.asList 返回的是“能改值但不能增删长度”的定长列表',
+            ],
           },
         },
         {
           id: 'c7l4-s2',
           type: 'concept',
           content: {
-            title: '遍历的四种写法',
+            title: '边遍历边删元素的正确姿势，以及 Arrays.asList 的伪装',
             paragraphs: [
-              '普通 `for` 适合需要下标或倒序；增强 `for` 适合只读遍历；`Iterator` 适合边遍历边删除；`forEach` 适合简单消费。',
-              '增强 for 底层使用 Iterator；在循环中直接 `list.remove(...)` 会触发 `ConcurrentModificationException`。',
-              '安全删除：用 `Iterator.remove()`，或用 Java 8 的 `removeIf(Predicate)`。',
-              '`Collections.sort / reverse / unmodifiableList` 提供通用操作；`List.of(...)` 返回不可变列表，`Arrays.asList` 返回定长列表（不能 add / remove）。',
-              '与 Go 的 range、Python 的 for 类似，遍历时修改容器都要小心迭代器失效。',
-              'Stream 是更函数式的遍历与转换方式，第 11 章展开；这里先用 forEach / removeIf 建立直觉。',
+              '几乎每个 Java 程序员都踩过这个炸雷：写着 `for (String s : list)` 增强 `for` 循环，顺手在里面写了一句 `if (...) list.remove(s);`，一跑直接炸出吓人的 **`ConcurrentModificationException`（并发修改异常）**——明明只有一个线程，哪来的并发？原来增强 `for` 背后偷偷建了一个**迭代器（`Iterator`）**按账本版本（`modCount`）往下点名；你绕开迭代器直接让 `list.remove` 把队伍抽掉一个人，迭代器下一轮核对账本发现人数对不上了，当场罢工报错！',
+              '想在遍历途中安全删人，只有两条正道：① 最推荐 **JDK 1.8 新增的 `list.removeIf(item -> 条件)`**，一行 Lambda 干净利落；② 老派写法：显式拿到 `Iterator<T> it = list.iterator();`，调**迭代器自己的 `it.remove()`**（由点名员亲自划掉名册，账本自然同步）。',
+              '另一个在 **JDK 1.8** 项目里天天见的坑是快速建列表：很多同学写 `List<String> list = Arrays.asList("a", "b");`，接着调 `list.add("c")` 又当场炸出 **`UnsupportedOperationException`**！因为 `Arrays.asList` 返回的并不是咱们熟悉的 `java.util.ArrayList`，而是 `Arrays` 内部一个直接包裹原数组的**定长视图**——调 `set(0, "x")` 改元素可以，但凡想 `add` 或 `remove` 改变长度门儿都没有！',
             ],
             table: {
-              headers: ['方式', '适合', '删除元素'],
+              headers: ['JDK 1.8 常见建列表写法', '能不能 set(i, v) 改值', '能不能 add / remove 伸缩', '适用场景'],
               rows: [
-                ['普通 for', '需要下标 / 倒序', '可，但要注意下标偏移'],
-                ['增强 for', '只读遍历', '不可直接删除'],
-                ['Iterator', '边遍历边删除', '`iterator.remove()`'],
-                ['forEach / removeIf', '简单消费 / 条件删除', 'removeIf 安全'],
-                ['Stream', '函数式过滤 / 转换 / 汇总', '不直接修改原集合'],
+                ['`Arrays.asList("a", "b")`', '能（会连带改底层数组）', '**不能！** 抛 `UnsupportedOperationException`', '临时传给只读方法当参数'],
+                ['`Collections.unmodifiableList(list)`', '**不能！** 彻底只读', '**不能！** 彻底只读', '封装类对外返回只读集合视图'],
+                ['`Collections.singletonList("only")` / `emptyList()`', '**不能！**', '**不能！**', '省内存地返回单元素或空只读列表'],
+                ['`new ArrayList<>(Arrays.asList("a", "b"))`', '**能**', '**能！自由增删**', '既想一行填好初始值、后续又要增删元素（**实战最常用**！）'],
               ],
             },
-            note: '“能不能删”取决于是否通过迭代器删除；容器自己修改 modCount 会让现有迭代器失效。',
+            note: '小贴士：就算用传统下标 `for (int i = 0; i < list.size(); i++)` 调 `list.remove(i)` 虽然不抛异常，但删掉第 `i` 个元素后第 `i+1` 个会立刻往前补位顶到 `i` 上，下一轮 `i++` 就把补上来的相邻元素**漏网跳过**了！所以按条件删元素，无脑认准 **`removeIf`** 最省心。',
           },
         },
         {
@@ -735,18 +785,19 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：Iterator 边走边删',
+                name: '场景 1：显式 Iterator.remove 边走边删偶数',
                 code: `import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
-public class IteratorDemo {
+public class IteratorRemoveDemo {
     public static void main(String[] args) {
-        List<Integer> nums = new ArrayList<>(List.of(1, 2, 3, 4));
-        Iterator<Integer> iterator = nums.iterator();
-        while (iterator.hasNext()) {
-            if (iterator.next() % 2 == 0) {
-                iterator.remove();
+        List<Integer> nums = new ArrayList<>(Arrays.asList(1, 2, 3, 4));
+        Iterator<Integer> it = nums.iterator();
+        while (it.hasNext()) {
+            if (it.next() % 2 == 0) {
+                it.remove();
             }
         }
         System.out.println(nums);
@@ -754,34 +805,34 @@ public class IteratorDemo {
 }`,
                 output: '[1, 3]',
                 lineNotes: {
-                  7: '用 List.of 创建初始数据，再复制进可变 ArrayList。',
-                  8: '获取迭代器；迭代器负责维护遍历位置。',
-                  10: '取出下一个元素并判断是否为偶数。',
-                  11: '通过 iterator.remove 删除当前元素，不会破坏迭代状态。',
-                  14: '只剩奇数。',
+                  8: '`new ArrayList<>(Arrays.asList(...))` 是 JDK 1.8 构造可变初始列表的黄金搭档写法！',
+                  11: '`it.next()` 把游标往前推一格并取出当前元素。',
+                  12: '**关键**：调的是 `it.remove()`（删刚被 `next()` 取出的那个元素），绝对不能写成 `nums.remove(...)`！',
                 },
-                takeaway: '**一般规则**：遍历中删除用 Iterator.remove 或 removeIf；不要在增强 for 里直接调用集合的 remove。',
+                takeaway: '**底层机制**：`it.remove()` 删除元素后会同步更新迭代器手里的游标与期望版本号 `expectedModCount`，所以安全无虞。',
               },
               {
-                name: '场景 2：removeIf 条件删除（Java 8+）',
-                javaVersion: 'Java 8',
+                name: '场景 2：JDK 1.8 首选写法——一行 removeIf + Collections 排序',
                 code: `import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
-public class RemoveIfDemo {
+public class RemoveIfAndSortDemo {
     public static void main(String[] args) {
-        List<String> names = new ArrayList<>(List.of("Ada", "Bob", "Amy"));
+        List<String> names = new ArrayList<>(Arrays.asList("Bob", "Amy", "Ada"));
         names.removeIf(name -> !name.startsWith("A"));
+        Collections.sort(names);
         System.out.println(names);
     }
 }`,
                 output: '[Ada, Amy]',
                 lineNotes: {
-                  6: '复制成可变列表。',
-                  7: 'removeIf 接收 Predicate，返回 true 的元素会被删除。',
-                  8: '只剩下以 A 开头的名字。',
+                  8: '用 `Arrays.asList` 喂初始值，外包 `new ArrayList<>(...)` 获得真正可增删的列表。',
+                  9: '`removeIf` 接收一个判断条件（Lambda 表达式，第 10 章深入展开）：凡是满足“不以 A 开头”的名字统统安全剔除。',
+                  10: '`Collections.sort(names)` 对留下的名字按字母升序原地排好（在 JDK 1.8 里也可以写 `names.sort(null)`）。',
                 },
-                takeaway: '**一般规则**：条件批量删除用 removeIf，比手写 Iterator 更短且同样安全。',
+                takeaway: '**代码精简对比**：原本 6 行的 `Iterator` 样板循环，在 JDK 1.8 下浓缩成语义一目了然的 1 行 `removeIf`。',
               },
             ],
           },
@@ -791,9 +842,25 @@ public class RemoveIfDemo {
           type: 'quiz',
           content: {
             kind: 'judge',
-            statement: '在增强 for 循环中直接调用 `list.remove(item)` 删除元素是安全的。',
+            statement: '执行 `List<String> list = Arrays.asList("A", "B"); list.add("C");` 可以正常把 `"C"` 追加到列表末尾。',
             answer: false,
-            explanation: '增强 for 使用迭代器遍历；集合被直接修改后迭代器检测到 modCount 变化，抛 ConcurrentModificationException。',
+            explanation: '`Arrays.asList` 返回的是包裹原定长数组的内部类 `Arrays$ArrayList`，长度焊死了不能变！一调 `add` 或 `remove` 当场抛 `UnsupportedOperationException`。想增删必须包一层 `new ArrayList<>(Arrays.asList("A", "B"))`。',
+          },
+        },
+        {
+          id: 'c7l4-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'choice',
+            question: '在传统正序下标循环 `for (int i = 0; i < list.size(); i++) { if (list.get(i) < 0) list.remove(i); }` 中，输入 `[-1, -2, 3]` 会发生什么 Bug？',
+            options: [
+              '抛出 `ConcurrentModificationException`',
+              '删掉 `-1`（下标 0）后，后面的 `-2` 自动前移补到了下标 0，接着循环 `i++` 跳去检查下标 1，导致 **`-2` 被漏删留了下来**！',
+              '把 `3` 误删掉',
+              '编译不通过',
+            ],
+            answerIndex: 1,
+            explanation: '连续两个待删元素挨在一起时，正序下标 `remove(i)` 必漏删第二个！用 `list.removeIf(x -> x < 0)`（或者非要用下标时从后往前**倒序删除**）才能彻底避开这个坑。',
           },
         },
         {
@@ -801,11 +868,11 @@ public class RemoveIfDemo {
           type: 'coding',
           content: {
             exerciseId: 'c7l4-remove',
-            task: '读入 n 个整数，删除所有负数，输出剩余列表的 toString 形式。',
+            task: '读入 `n` 个整数存入 `ArrayList`，使用 `removeIf` 删除其中所有负数（`< 0`），输出剩余列表。',
             io: `输入：n，随后 n 个整数
-输出：剩余列表，如 [4, 5]
+输出：剔除负数后的列表，如 [2, 4, 5]
 样例：输入 "5 -1 2 -3 4 5" → 输出 [2, 4, 5]
-约束：用 removeIf；n ≥ 1。`,
+约束：n ≥ 1；使用 List.removeIf。`,
             skeleton: `import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -818,30 +885,30 @@ public class Main {
         for (int i = 0; i < n; i++) {
             nums.add(scanner.nextInt());
         }
-        // 删除负数
+        // 使用 removeIf 删除所有小于 0 的负数
         System.out.println(nums);
     }
 }`,
             hints: [
-              '概念回顾：增强 for 中直接删除会抛 ConcurrentModificationException。',
-              '解题方向：用 `nums.removeIf(value -> value < 0)`。',
-              '关键 API：`List.removeIf`。',
+              '概念回顾：`removeIf` 会把箭头右侧条件算出来为 `true` 的元素统统删掉。',
+              '解题方向：写 `nums.removeIf(value -> value < 0);`。',
+              '关键细节：题目只删负数（`< 0`），如果遇到 `0` 要保留哦！',
             ],
             tests: [
               {
-                label: '混合正负数',
+                label: '正负数交错',
                 kind: 'normal',
                 stdin: '5 -1 2 -3 4 5\n',
                 expectedStdout: '[2, 4, 5]\n',
               },
               {
-                label: '全部是负数',
+                label: '连续负数全部清空',
                 kind: 'edge',
                 stdin: '3 -1 -2 -3\n',
                 expectedStdout: '[]\n',
               },
               {
-                label: '只有一个正数',
+                label: '单个正数',
                 kind: 'tricky',
                 stdin: '1 7\n',
                 expectedStdout: '[7]\n',
@@ -864,7 +931,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              'removeIf 内部通过迭代器安全删除满足条件的元素，不需要手动维护下标或迭代器。输出直接使用 ArrayList 的 toString。',
+              '`nums.removeIf(value -> value < 0)` 在 JDK 1.8 `ArrayList` 内部采用位集标记后一次性原地压缩数组，不仅绝对不会漏删连续负数，效率还是线性 `O(n)`！',
           },
         },
         {
@@ -874,19 +941,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：只读遍历用增强 for；需要下标用普通 for；遍历中删除用 Iterator.remove 或 removeIf。',
+                text: '**按动作选遍历**：纯只读逛一遍用增强 `for`；需要拿位置下标用普通 `for`；按条件删元素首选 JDK 1.8 的 **`removeIf`**（复杂边遍历边处理兼删除用 `Iterator.remove()`）。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：遍历时直接修改集合会触发 ConcurrentModificationException。',
+                text: '**认清 JDK 1.8 快速列表三剑客**：`Arrays.asList` 定长禁增删；`Collections.unmodifiableList` 全只读防篡改；`new ArrayList<>(Arrays.asList(...))` 自由可变最省心。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：List.of 不可变，Arrays.asList 定长；需要可变副本时用 `new ArrayList<>(...)`。',
+                text: '**Integer 列表 remove 重载小心眼**：`List<Integer>` 里 `remove(1)` 删的是**下标 1**，想删数值 `1` 必须写 `remove(Integer.valueOf(1))`！',
               },
               {
                 kind: 'scenario',
-                text: 'Iterator 删除偶数；removeIf 删除非 A 开头名字，展示两种安全删除方式。',
+                text: '`Iterator` 与 `removeIf` 两种方式都避开了增强 `for` 并发修改异常，也避开了正序下标删除的漏网之鱼。',
               },
             ],
           },
@@ -897,19 +964,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'for (String name : names) {\n    if (name.isEmpty()) names.remove(name);\n}',
-                why: '增强 for 使用的迭代器检测到集合被外部修改，抛 ConcurrentModificationException。',
-                right: '用 `names.removeIf(String::isEmpty)` 或显式 Iterator。',
+                wrong: 'for (String name : names) {\n    if (name.isEmpty()) {\n        names.remove(name); // ConcurrentModificationException！\n    }\n}',
+                why: '在增强 `for` 循环中绕过迭代器直接增删集合结构，账本 `modCount` 失配立刻炸异常。',
+                right: 'names.removeIf(String::isEmpty); // 或 names.removeIf(s -> s.isEmpty());',
               },
               {
-                wrong: 'List<String> fixed = Arrays.asList("a", "b");\nfixed.add("c");',
-                why: 'Arrays.asList 返回定长列表，add / remove 抛 UnsupportedOperationException。',
-                right: '需要可变列表用 `new ArrayList<>(Arrays.asList(...))`。',
+                wrong: 'List<String> tags = Arrays.asList("java", "jdk8");\ntags.add("spring"); // UnsupportedOperationException！',
+                why: '`Arrays.asList` 只是定长数组的薄包装壳，不支持任何改变元素个数的操作。',
+                right: 'List<String> tags = new ArrayList<>(Arrays.asList("java", "jdk8"));\ntags.add("spring");',
               },
               {
-                wrong: 'List<String> immutable = List.of("a");\nimmutable.set(0, "b");',
-                why: 'List.of 返回不可变列表，修改操作抛 UnsupportedOperationException。',
-                right: '需要修改就创建可变实现；不可变列表适合只读数据。',
+                wrong: 'List<Integer> list = new ArrayList<>(Arrays.asList(10, 20, 30));\nlist.remove(10); // 想删数值 10，结果炸了 IndexOutOfBoundsException！',
+                why: '`List` 有两个重载：`remove(int index)` 和 `remove(Object o)`！传基本类型 `10` 会优先匹配按下标删除第 10 号位置！',
+                right: 'list.remove(Integer.valueOf(10)); // 明确传包装对象按元素值删除',
               },
             ],
           },

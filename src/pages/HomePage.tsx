@@ -12,7 +12,7 @@ import {
 
 export function HomePage() {
   const { progress, resetProgress } = useProgress()
-  const { mode, javaVersion } = useExecution()
+  const { mode, javaVersion, springReady } = useExecution()
   const stats = courseStats(progress, course.chapters)
   const lastLesson = progress.lastLessonId ? findLesson(progress.lastLessonId) : undefined
   const firstLesson = allLessons[0]
@@ -57,11 +57,11 @@ export function HomePage() {
     <div>
       <section className="home-hero">
         <div className="home-hero__copy">
-          <span className="home-hero__eyebrow">交互式 Java 课程 · 边读边跑</span>
+          <span className="home-hero__eyebrow">交互式 Java 课程 · JDK 1.8 + Spring Boot 2.7</span>
           <div className="home-hero__headline">
-            <h1 className="home-hero__title">从运行机制到面向对象</h1>
+            <h1 className="home-hero__title">从 Java 1.8 基础到 Spring Boot 实战</h1>
             <p className="home-hero__subtitle">
-              一屏一步：先看目标，再读概念、运行代码、动手写。每个结论都抽象成可迁移的规则。
+              一屏一步：用通俗直觉讲透严谨概念，配可视化交互实验、可随时改代码的实时沙盒与真实编译运行的练习。
             </p>
           </div>
         </div>
@@ -171,7 +171,13 @@ ${stats.completedLessons} / ${stats.lessonCount} 节`}
 
       <footer className="home-footer">
         <span>
-          执行环境：{mode === 'local' ? `本地 JDK ${javaVersion ?? ''}`.trim() : mode === 'offline' ? '离线模式' : '检测中'} · 仅本机
+          执行环境：
+          {mode === 'local'
+            ? `本地 JDK ${javaVersion ?? '1.8'}${springReady ? ' + Spring Boot 2.7' : ''}`.trim()
+            : mode === 'offline'
+              ? '离线模式'
+              : '检测中'}{' '}
+          · 仅本机
         </span>
         <span>进度保存在浏览器 localStorage</span>
         <button type="button" className="btn btn--ghost btn--small" onClick={handleReset}>

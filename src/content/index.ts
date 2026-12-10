@@ -15,6 +15,10 @@ import { chapter11 } from './chapters/ch11'
 import { chapter12 } from './chapters/ch12'
 import { chapter13 } from './chapters/ch13'
 import { chapter14 } from './chapters/ch14'
+import { chapter15 } from './chapters/ch15'
+import { chapter16 } from './chapters/ch16'
+import { chapter17 } from './chapters/ch17'
+import { chapter18 } from './chapters/ch18'
 
 export const course: Course = {
   chapters: [
@@ -33,6 +37,10 @@ export const course: Course = {
     chapter12,
     chapter13,
     chapter14,
+    chapter15,
+    chapter16,
+    chapter17,
+    chapter18,
   ],
 }
 
@@ -42,6 +50,7 @@ export const STEP_TYPE_LABEL: Record<StepType, string> = {
   goal: '目标',
   concept: '概念',
   example: '示例',
+  lab: '交互实验',
   quiz: '交互练习',
   coding: '编码练习',
   summary: '小结',

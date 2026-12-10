@@ -1,133 +1,70 @@
-# Interactive Java Course · Java 交互课
+# Interactive Java Course · Java 交互课（JDK 1.8 + Spring Boot 2.7）
 
-一个面向有编程基础学习者的交互式 Java 课程：一屏一步，先看目标，再读概念、运行代码、动手写，最后把结论抽象成可迁移的规则。
+一个面向有编程基础学习者（如熟悉 Go / Python / C）的交互式 Java 实战课程：一屏一步，用通俗直觉讲透严谨概念，配核心机制可视化实验、可随时在线改代码的示例沙盒与真实编译运行的练习。
 
-课程默认以 **Java 17** 为运行基线，前端按 Java 15 语法兼容，覆盖从运行机制到 JVM 内存的 15 章内容。
+课程全面以企业级长期主力 **JDK 1.8** 为教学与编译运行基线，并覆盖配套的 **Spring Framework 5.3 + Spring Boot 2.7** 完整实战体系。
 
 ## 课程内容
 
-当前共 **15 章 / 49 节 / 354 步 / 49 个示例 / 49 个编码练习 / 57 张对照表**。
+当前共 **19 章 / 63 节 / 525 步 / 63 个双场景可运行示例 / 9 个可视化交互实验 / 127 道互动练习 / 63 个编码练习 / 73 张对照表**。
 
-| 章 | 主题 | 节数 |
-|---|---|---|
-| 0 | Java 运行机制 | 4 |
-| 1 | 基础语法速通 | 4 |
-| 2 | String 与包装类 | 4 |
-| 3 | 面向对象基础 | 4 |
-| 4 | 继承与多态 | 5 |
-| 5 | Object 类 | 2 |
-| 6 | 异常 | 3 |
-| 7 | 集合框架 | 4 |
-| 8 | 泛型 | 3 |
-| 9 | 枚举与注解 | 3 |
-| 10 | Lambda 与函数式接口 | 3 |
-| 11 | Stream API | 3 |
-| 12 | 多线程基础 | 3 |
-| 13 | IO 基础 | 2 |
-| 14 | JVM 与内存 | 2 |
+| 章 | 主题 | 节数 | 核心覆盖 |
+|---|---|---|---|
+| 0 | Java 运行机制 | 4 | `.java → .class → JVM`、JDK/JRE/JVM（JDK 1.8 结构）、`main`、`package/import` |
+| 1 | 基础语法速通 | 4 | 8 种固定位宽基本类型、JDK 1.8 `switch` 与流程控制、数组方法、**值传递内存机制** |
+| 2 | String 与包装类 | 4 | `String` 不可变性、`==` vs `equals` 与字符串常量池、`StringBuilder`、`Integer` `-128~127` 缓存 |
+| 3 | 面向对象基础 | 4 | 类与对象引用、四档访问控制与真封装、`static` 与类初始化顺序、包组织 |
+| 4 | 继承与多态 | 5 | `extends/super`、重载 vs 重写、多态动态分派、`final/abstract`、JDK 1.8 接口与 `default` 方法 |
+| 5 | Object 类 | 2 | `toString`、`equals` 与 `hashCode` 契约、标准手写模板与 `Objects` 工具 |
+| 6 | 异常 | 3 | `Throwable` 体系、受检 vs 非受检异常、`finally` 陷阱、`try-with-resources` 与自定义异常 |
+| 7 | 集合框架 | 4 | `List/Set/Map` 选型、`ArrayList` vs `LinkedList`、`HashMap`（JDK 1.8 红黑树）vs `TreeMap`、`removeIf` 与 `Arrays.asList` |
+| 8 | 泛型 | 3 | 泛型类与泛型方法、类型擦除真相、通配符 `? extends` / `? super`（PECS） |
+| 9 | 枚举与注解 | 3 | 带字段与行为的 `enum`、JDK 标准注解、自定义注解与元注解 |
+| 10 | Lambda 与函数式接口 | 3 | 函数式接口与 Lambda、`Function/Predicate/Consumer/Supplier`、方法引用 `::` |
+| 11 | Stream API | 3 | 管道与惰性求值、过滤映射归约、`Collectors` 分组与聚合 |
+| 12 | 多线程基础 | 3 | `Thread/Runnable/Callable/Future`、竞态条件与 `synchronized`/`AtomicInteger`、线程池 vs Go `goroutine` |
+| 13 | IO 基础 | 2 | 字节流与 UTF-8 字符流、JDK 1.8 `Paths.get` / `Files` 与 `Files.lines` 流式读取 |
+| 14 | JVM 与内存（JDK 1.8） | 2 | 虚拟机栈帧、堆与 **JDK 1.8 元空间（Metaspace）**、`OutOfMemoryError` 与 `StackOverflowError` |
+| 15 | 框架底座：反射、代理与 Maven | 3 | 反射与 `RUNTIME` 注解注入器、JDK 动态代理与 CGLIB 思想、Maven `pom.xml` 与标准目录 |
+| 16 | Spring 核心：IoC、DI 与 AOP | 4 | `ApplicationContext` 与 `@Component/@Bean`、构造器注入与 `@Qualifier/@Primary`、单例无状态铁律与生命周期、`@Aspect/@Around` 与自调用失效 |
+| 17 | Spring Boot 2.7 与 Web 开发 | 4 | Starter 与 `@ConditionalOnMissingBean` 自动装配、`application.yml` 与 `@Value`/类型安全绑定、`@RestController` 三种接参、统一响应与 `@RestControllerAdvice` |
+| 18 | 三层架构、数据访问与事务 | 3 | `Controller → Service → Repository` 与 DTO/VO 脱敏、`JdbcTemplate`/H2 与 MyBatis `#{}` 防 SQL 注入、`@Transactional` 回滚机制与三大失效坑 |
 
-每节课固定按 7 类步骤推进：
+## 交互特性
 
-**目标 → 概念 → 代码示例（2 个场景 + 逐行解读）→ 交互练习 → 编码练习 → 小结 → 常见错误**
-
-## 功能
-
-- **步骤式学习**：每次只显示一个步骤，支持跳过；小结会标记未完成的步骤。
-- **逐行解读**：点击示例代码的任意一行，在侧边查看该行解释。
-- **交互练习**：选择、判断、填空、排序四种题型。
-- **编码练习**：Monaco 编辑器 + 真实编译运行；测试用例覆盖正常 / 边界 / 易错三类。
-- **三类反馈**：编译错误、运行时异常、输出不符分别展示，并给出对应建议。
-- **分级提示**：三级提示逐级展开；参考答案默认隐藏。
-- **进度保存**：完成状态、答题结果、代码草稿保存在 `localStorage`。
-- **离线降级**：执行服务不可用时明确提示，只展示测试用例与静态检查。
-- **响应式界面**：可折叠章节目录、章节 / 小节进度条、可随窗口高度调整的编辑器。
-
-## 技术栈
-
-- Vite + React 18 + TypeScript
-- `@monaco-editor/react` + 本地 Monaco 打包（无 CDN 依赖）
-- Express + 本机 `javac` / `java` 执行服务
-- 字体：IBM Plex Sans / Serif / Mono（本地 `@fontsource`）
+- **一屏一步渐进学习**：目标 → 通俗概念与语言对照表 → 双场景代码示例 → 核心机制可视化实验 → 多题型互动小测 → 真实编译编码练习 → 核心经验小结 → 高频避坑指南。
+- **示例代码实时沙盒**：所有含 `main` 方法的示例既支持点击任意行查看**逐行解读**，也支持一键**直接运行**或切换至**「改代码试跑」编辑器**自由修改参数、输入 `stdin / args` 实时查看 JDK 1.8 运行结果。
+- **核心机制可视化交互实验（Lab）**：内置 JVM 字节码与 JIT 流水线、栈帧/堆对象与值传递步进器、字符串常量池与 `Integer` 缓存探测器、多态编译/运行分派仪、`HashMap` 桶寻址与哈希冲突实验台、`Stream` 惰性逐元素透视镜、Spring IoC 容器与 AOP 自调用透视镜、Spring Boot 请求全链路与 `@Transactional` 事务回滚沙盘。
+- **多样化互动小测**：每节均配备 2 道以上不同题型（单选、判断、猜输出填空、执行顺序拖拽排序）即时反馈练习。
+- **真实 JDK 1.8 + Spring Boot 2.7 编译执行**：不仅 Java SE 练习在本地 JDK 1.8 上真实编译运行，Spring / Spring Boot / MockMvc / H2 数据库事务练习也均在真实框架类路径下编译验证！
 
 ## 快速开始
 
 环境要求：
 
-- Node.js 22+
-- JDK 17（`java` 与 `javac` 都在 `PATH` 中）
+- Node.js 20+
+- **JDK 1.8**（后端会自动探测 `JAVA8_HOME`、`~/.jdks/*1.8*`、`/usr/lib/jvm/*8*` 或 `PATH` 中的 JDK 1.8，无需改动系统全局默认 Java）
 
 ```bash
 npm install
-npm run dev
+npm run setup:spring   # 下载项目本地 Spring Boot 2.7 练习依赖库至 server/spring-libs/
+npm run dev            # 同时启动前端 (5173) 与 JDK 1.8 执行后端 (3001)
 ```
-
-- 前端开发服务器：`http://127.0.0.1:5173`（端口被占用时会自动顺延）
-- 执行后端：`http://127.0.0.1:3001`
-
-`npm run dev` 通过 `concurrently` 同时启动 Vite 与 Node 后端；Vite 将 `/api` 代理到后端，因此浏览器侧不需要处理跨域。
 
 ## 可用命令
 
 ```bash
-npm run dev                # 同时启动前端与执行后端
-npm run build              # 类型检查 + 生产构建
-npm start                  # 构建后运行：静态站点 + 执行 API（默认 3001）
-npm run lint:content       # 校验课程结构、双场景、小结一般规则、错误表述等
-npm run validate:exercises # 用后端真实执行所有编码练习的参考答案（需先启动后端）
+npm run dev                # 同时启动前端与 JDK 1.8 执行后端
+npm run setup:spring       # 下载/校验本地 Spring 5.3 + Spring Boot 2.7 依赖 jar
+npm run build              # TypeScript 类型检查 + Vite 生产构建
+npm start                  # 生产模式托管 dist/ 静态站点与执行 API
+npm run lint:content       # 校验全部章节结构完整性与纯正 JDK 1.8 语法合规性
+npm run validate:exercises # 使用后端在 JDK 1.8 下真实编译运行全部 63 道编码练习参考答案
+npm run validate:examples  # 使用后端在 JDK 1.8 下真实编译运行全部可运行课程示例
 ```
 
-内容校验和练习验证都已通过：
+## 代码执行与安全说明
 
-- `lint:content`：15 章 / 49 节 / 354 步，无错误
-- `validate:exercises`：49 / 49 个练习通过，每组 3～4 个用例
+后端执行服务（`server/index.mjs`）使用 `-source 1.8 -target 1.8 -parameters -encoding UTF-8` 编译代码，支持可选 `package` 声明，并在检测到 `org.springframework` 等包时自动挂载本地 `server/spring-libs/*` 类路径。每次执行均在独立临时目录中隔离并限制堆大小（`-Xmx256m`）、输出长度（`64KB`）与超时自动终止。
 
-## 代码执行
-
-前端只依赖 `/api` 抽象接口，后端实现为本地 `javac` / `java`：
-
-| 接口 | 作用 |
-|---|---|
-| `GET /api/health` | 返回本机 JDK 状态 |
-| `POST /api/execute` | 编译并运行一段 Java |
-| `POST /api/execute-batch` | 编译一次，按组运行测试用例 |
-
-限制与隔离：
-
-- 编译、运行各 5 秒超时，超时杀掉进程组
-- 输出截断 64KB，Java 堆上限 256MB
-- 每次执行使用独立临时目录，执行后删除
-- 并发执行上限 4，单批最多 20 个用例
-- 拒绝空代码、超大代码与 `package` 声明
-
-> 本地后端不是内核级沙箱，只适合运行学习者自己的代码。不要把它直接暴露到公网；需要执行不受信任代码时应使用容器化沙箱。
-
-### 关于 Piston
-
-PRD 原计划优先使用 Piston 公共 API。实测该接口自 2026-02-15 起仅限白名单，`execute` 返回 401，因此默认改用本地 JDK 执行。执行层保持独立，后续可替换为自托管 Piston、远程沙箱或其他实现。
-
-## 项目结构
-
-```text
-src/
-  content/        课程内容（与渲染解耦）
-  components/     布局、步骤视图、通用 UI
-  execution/      执行层抽象、API 客户端、环境检测
-  pages/          课程目录与课堂页
-  state/          进度 Context + localStorage
-  styles/         设计 token、基础样式与主题
-  lib/            语法高亮、Monaco 配置、章节配色
-  types/          内容与进度类型
-server/           Express + javac/java 执行器
-scripts/          内容校验与练习答案验证
-```
-
-## 部署说明
-
-`npm run build` 生成 `dist/`，`npm start` 由 Express 同时托管静态页面与执行 API。
-
-- **GitHub Pages / 纯静态托管**：只能部署 `dist/`。因为没有 Java 后端，编码练习会进入离线模式。
-- **完整功能**：需要把后端部署到可运行 Node + JDK 的主机（VPS、Render、Railway 等），并注意执行代码的安全边界。
-
-## 进度存储
-
-进度、上次位置、答题结果与代码草稿保存在浏览器 `localStorage`，键名为 `java-lesson-progress-v1`。首页底部可以清除进度。
+> 本地后端仅绑定 `127.0.0.1` 供本机学习使用，请勿在无容器沙箱隔离的情况下直接暴露至公网。

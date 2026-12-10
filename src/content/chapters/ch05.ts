@@ -4,45 +4,47 @@ export const chapter05: Chapter = {
   id: 'chapter-5',
   number: 5,
   title: 'Object 类',
-  subtitle: 'toString、equals、hashCode 的契约，是集合、缓存、比较逻辑的基础。写错一个，HashMap 就会“找不到刚放进去的 key”。',
+  subtitle: '所有 Java 类都默认认 Object 当老祖宗；把 toString、equals、hashCode 这三件事整明白，后面用 HashMap 和缓存才不会踩悬案。',
   lessons: [
     {
       id: 'c5l1',
       chapter: 5,
       title: 'toString、equals 与 hashCode 的契约',
-      summary: 'Object 是所有类的根；重写 equals 必须同时重写 hashCode，否则哈希容器会失效。',
+      summary: '快递分拣先按邮编分大筐（hashCode），进筐再核对身份证（equals）——只改身份证规则不改邮编规则，包裹一定寄丢。',
       steps: [
         {
           id: 'c5l1-s1',
           type: 'goal',
           content: {
-            text: '你能解释 Object 默认的 toString / equals / hashCode 行为，说出 equals 与 hashCode 的契约，并判断重写是否完整。',
-            checklist: ['知道默认 equals 比较身份', '知道 equals 相等则 hashCode 必须相等', '知道 HashMap 为什么依赖这两个方法'],
+            text: '搞懂为什么打印自定义对象会出现一串怪字符 `@1b6d3586`，以及为什么“重写 `equals` 必须同时重写 `hashCode`”是一条铁律。',
+            checklist: [
+              '知道 Object 默认的 toString 和 equals 都在干什么',
+              '用“邮编分筐 + 核对身份”讲清 hashCode 与 equals 的分工',
+              '一眼揪出只重写 equals 忘写 hashCode 的隐蔽 Bug',
+            ],
           },
         },
         {
           id: 'c5l1-s2',
           type: 'concept',
           content: {
-            title: '所有类都继承 Object',
+            title: '老祖宗送的三个默认方法，以及为什么非改不可',
             paragraphs: [
-              '即使不写 `extends`，每个类也直接或间接继承 `Object`。`toString()`、`equals()`、`hashCode()`、`getClass()` 都来自它。',
-              '默认 `toString()` 形如 `ClassName@十六进制hashCode`，通常不适合展示；需要可读文本时重写它。',
-              '默认 `equals()` 等价于 `==`：比较引用身份。需要按内容判断相等时必须重写。',
-              '**equals 契约**：自反、对称、传递、一致；与 null 比较必须返回 false。',
-              '**hashCode 契约**：`equals` 为 true 的两个对象，`hashCode` 必须相同；`equals` 为 false 的对象，hashCode 可以相同（哈希冲突）。',
-              '`HashMap` / `HashSet` 先用 hashCode 找桶，再用 equals 确认；只重写 equals 不重写 hashCode，两个“相等”的对象会落到不同的桶里。',
+              '在 Java 里，就算你写 `class Point { ... }` 后面没写 `extends`，编译器也会自动帮它认 **`java.lang.Object`** 当父类。所以世上每一个 Java 对象天生都自带了 `toString()`、`equals()`、`hashCode()`、`getClass()` 这几个方法。',
+              '不过 `Object` 老祖宗毕竟不知道你这个类代表坐标还是订单，它给的默认实现非常敷衍：① 默认 **`toString()`** 只拼出 `类名@十六进制哈希值`（比如 `Point@15db9742`），打日志完全看不出里面装了啥，重写成可读格式后 `println(obj)` 就会自动调你的新版本；② 默认 **`equals()`** 里面写的就是 **`return (this == obj);`**——只认内存门牌号，不看字段内容！',
+              '那自己重写了 `equals` 按字段比相等，为什么编译器和老手都追着喊**必须连 `hashCode()` 一起重写**？想象一下快递分拣中心（也就是后面要重度使用的 `HashMap` / `HashSet`）：为了不在一百万个包裹里从头翻到尾，分拣员先看包裹上的**邮编（`hashCode()` 返回的整数）**直接扔进对应的区域大筐；等去筐里取件时，也先按邮编找到那个筐，再对筐里寥寥几个包裹逐一**核对收件人身份证（`equals()`）**。',
+              '如果你只改了 `equals`（规定两个坐标 `x,y` 一样就算同一个人），却没改 `hashCode`（还在用按内存地址算出的默认随机邮编）：结果第一个 `new Point(1, 2)` 分到了 **3 号筐**，第二个 `new Point(1, 2)` 却分到了 **7 号筐**！两边老死不相往来，去重和查找当场全废！',
             ],
             table: {
-              headers: ['方法', '默认行为', '重写时机'],
+              headers: ['Object 方法', '不重写时的默认行为', '什么时候应该重写'],
               rows: [
-                ['`toString`', '类名@哈希值', '需要可读文本、日志、调试输出'],
-                ['`equals`', '比较引用身份', '需要按字段内容判断相等'],
-                ['`hashCode`', '与对象身份相关', '只要重写了 equals 就必须重写'],
-                ['`getClass`', '返回运行时类', '一般不重写（final）'],
+                ['`toString()`', '输出 `类名@十六进制哈希`', '几乎所有实体/DTO 类都建议重写，方便打日志排错（注意别把密码打出来）'],
+                ['`equals(Object)`', '等同于 `==`（只比内存地址）', '需要按业务字段判断“内容相等”时（如值对象、Map 的自定义 Key）'],
+                ['`hashCode()`', '按对象内存身份生成的整数', '**铁律**：只要重写了 `equals`，就必须用同一批字段重写 `hashCode`！'],
+                ['`getClass()`', '返回运行期真实的 `Class` 对象', '`final` 方法，禁止重写'],
               ],
             },
-            note: '契约不是建议：HashMap、HashSet、缓存、去重逻辑都依赖它。破坏契约会产生“看起来随机”的 bug。',
+            note: '把契约翻译成两句大白话：① 两个对象 `equals` 为 `true`，它们的 `hashCode` **必须一模一样**（同一个人邮编必须一致）；② 两个对象 `hashCode` 碰巧一样，`equals` **不一定**为 `true`（同一个邮编大筐里本来就住着好几户不同人家，这叫**哈希冲突**，完全合法）。',
           },
         },
         {
@@ -51,7 +53,7 @@ export const chapter05: Chapter = {
           content: {
             scenarios: [
               {
-                name: '场景 1：让 toString 输出可读坐标',
+                name: '场景 1：重写 toString 让日志一眼看清对象内容',
                 code: `class Point {
     int x;
     int y;
@@ -69,22 +71,21 @@ export const chapter05: Chapter = {
 
 public class ToStringDemo {
     public static void main(String[] args) {
-        Point point = new Point(1, 2);
+        Point point = new Point(3, 5);
         System.out.println(point);
-        System.out.println(point.toString());
+        System.out.println("当前位置：" + point);
     }
 }`,
-                output: '(1, 2)\n(1, 2)',
+                output: '(3, 5)\n当前位置：(3, 5)',
                 lineNotes: {
-                  10: '重写 toString，返回业务上有意义的文本。',
-                  12: '把字段拼成坐标形式。',
-                  19: 'println(Object) 会自动调用 toString。',
-                  20: '显式调用 toString 得到相同结果。',
+                  10: '加上 `@Override` 让编译器帮你检查方法名和无参签名有没有拼错。',
+                  19: '`System.out.println(Object)` 内部会自动调对象的 `toString()`（如果对象为 `null` 则安全打印 `"null"`）。',
+                  20: '字符串 `+` 拼接对象时，底层同样自动调用该对象的 `toString()`。',
                 },
-                takeaway: '**一般规则**：需要展示对象内容时重写 toString；println 会自动使用它。',
+                takeaway: '**调试省力习惯**：给数据类补好 `toString()`，打日志和断点调试时直接看字段明文，告别满屏 `@4e25154f`。',
               },
               {
-                name: '场景 2：只重写 equals，HashSet 去重失败',
+                name: '场景 2：反面现场——只写 equals 不写 hashCode，HashSet 去重彻底失灵',
                 code: `import java.util.HashSet;
 import java.util.Set;
 
@@ -102,28 +103,30 @@ class BadPoint {
         if (!(other instanceof BadPoint)) {
             return false;
         }
-        BadPoint point = (BadPoint) other;
-        return x == point.x && y == point.y;
+        BadPoint p = (BadPoint) other;
+        return x == p.x && y == p.y;
     }
 }
 
-public class EqualsOnly {
+public class EqualsOnlyBug {
     public static void main(String[] args) {
+        BadPoint a = new BadPoint(1, 2);
+        BadPoint b = new BadPoint(1, 2);
         Set<BadPoint> set = new HashSet<>();
-        set.add(new BadPoint(1, 2));
-        set.add(new BadPoint(1, 2));
-        System.out.println(set.size());
+        set.add(a);
+        set.add(b);
+        System.out.println("a.equals(b) = " + a.equals(b));
+        System.out.println("HashSet 实际个数 = " + set.size());
     }
 }`,
-                output: '2',
+                output: 'a.equals(b) = true\nHashSet 实际个数 = 2',
                 lineNotes: {
-                  13: '重写了 equals：内容相同的 BadPoint 会被判断为相等。',
-                  21: '但没有重写 hashCode，两个对象仍使用 Object 的默认哈希。',
-                  25: 'HashSet 先用 hashCode 找桶。',
-                  26: '两个对象哈希不同，进入不同桶，HashSet 不会调用 equals 比较它们。',
-                  28: '结果是 2，而不是期望的 1。',
+                  14: '虽然认真重写了 `equals`（`a.equals(b)` 确实返回 `true`），却漏掉了 `hashCode()`。',
+                  28: '`a` 和 `b` 沿用 `Object` 默认哈希，算出两个不同的筐号。',
+                  29: '`HashSet` 往第二个筐里放 `b` 时发现那个筐是空的，压根没机会调 `a.equals(b)` 就直接塞进去了！',
+                  31: '明明“相等”的两个坐标，去重集合里却存了 2 份！（点右上角「改代码试跑」给 `BadPoint` 补上 `public int hashCode() { return 31 * x + y; }` 看看输出立刻变回 `1`！）',
                 },
-                takeaway: '**一般规则**：equals 与 hashCode 必须成对重写；哈希容器先按 hashCode 分桶，再按 equals 确认。',
+                takeaway: '**动手试一试**：在上面点「改代码试跑」补一行 `hashCode()`，亲眼看看 `set.size()` 从 `2` 变成 `1` 的瞬间！',
               },
             ],
           },
@@ -133,9 +136,25 @@ public class EqualsOnly {
           type: 'quiz',
           content: {
             kind: 'judge',
-            statement: '如果两个对象的 `equals` 返回 true，它们的 `hashCode` 可以不同。',
+            statement: '如果两个对象的 `hashCode()` 返回了相同的整数，那么调它们的 `equals()` 也一定返回 `true`。',
             answer: false,
-            explanation: '契约要求 equals 相等的对象 hashCode 必须相等。否则哈希容器会把它们放进不同桶，导致查找与去重失败。',
+            explanation: '不一定！`int` 一共只有约 42 亿种取值，而世上可能的字符串和对象组合是无穷无尽的，不同对象撞上同一个 `hashCode`（哈希冲突）再正常不过。契约只规定了单向铁律：**`equals` 为真 → `hashCode` 必相同**；反过来 `hashCode` 相同，还必须靠 `equals` 做最终拍板。',
+          },
+        },
+        {
+          id: 'c5l1-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'choice',
+            question: '某同学在 `Point` 类里写了 `public boolean equals(Point other) { return x == other.x && y == other.y; }`（没加 `@Override`），放进 `ArrayList<Point>` 调 `list.contains(new Point(1, 2))` 却返回了 `false`，为什么？',
+            options: [
+              '`ArrayList` 内部只用 `hashCode` 不用 `equals`',
+              '参数写成了 `Point` 而不是 `Object`，变成了**方法重载（Overload）**而非重写！容器调 `equals(Object)` 时走的还是 `Object` 默认的 `==` 地址比较',
+              '`Point` 的字段没有加 `private`',
+              '`contains` 只能用于 `String`',
+            ],
+            answerIndex: 1,
+            explanation: '超级经典的笔误！`Object.equals` 的签名固定是 `equals(Object)`。参数写成 `Point` 后根本没覆盖父类方法；养成每次重写必贴 `@Override` 的习惯，编译器第一秒就会帮你拦住这个错！',
           },
         },
         {
@@ -143,11 +162,11 @@ public class EqualsOnly {
           type: 'coding',
           content: {
             exerciseId: 'c5l1-point',
-            task: '实现 `Point` 的 equals 与 hashCode：x、y 都相同才算相等。读入两个坐标，输出 `same` 或 `different`。',
+            task: '成对实现 `Point` 的 `equals(Object)` 与 `hashCode()`：`x`、`y` 都相同时判定相等。读入两个坐标，输出 `same` 或 `different`。',
             io: `输入：四个整数（x1 y1 x2 y2）
 输出：same 或 different
 样例：输入 1 2 1 2 → 输出 same
-约束：重写 equals 时必须同时重写 hashCode。`,
+约束：成对重写 equals 与 hashCode。`,
             skeleton: `import java.util.Objects;
 import java.util.Scanner;
 
@@ -169,7 +188,7 @@ public class Main {
 
         @Override
         public int hashCode() {
-            // 与 equals 保持一致
+            // 使用与 equals 一致的字段
             return 0;
         }
     }
@@ -182,9 +201,9 @@ public class Main {
     }
 }`,
             hints: [
-              '概念回顾：equals 比较内容，hashCode 必须与 equals 一致。',
-              '解题方向：equals 先判断类型，再比较两个字段；hashCode 用 Objects.hash(x, y)。',
-              '关键 API：`instanceof`、`Objects.hash`。',
+              '概念回顾：`equals` 参数类型必须是 `Object`；如果 `!(other instanceof Point)` 直接返回 `false`（连 `null` 也顺带排除了）。',
+              '解题方向：强转为 `Point p = (Point) other;` 后比较 `x == p.x && y == p.y`；`hashCode` 直接用 `Objects.hash(x, y)`。',
+              '关键 API：`instanceof`、`Objects.hash(x, y)`。',
             ],
             tests: [
               {
@@ -200,7 +219,7 @@ public class Main {
                 expectedStdout: 'different\n',
               },
               {
-                label: '负数坐标',
+                label: '负数坐标相同',
                 kind: 'edge',
                 stdin: '-1 -2 -1 -2\n',
                 expectedStdout: 'same\n',
@@ -245,7 +264,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              'equals 先处理同一引用与类型检查，再比较字段；hashCode 使用同样的字段，保证 equals 相等时哈希也相等。只写 equals 会让 HashSet / HashMap 出现重复对象。',
+              '`this == other` 快速放行自身比较，`!(other instanceof Point)` 同时拦住 `null` 和无关类型，最后比对 `x` 和 `y`；`Objects.hash(x, y)` 确保相等坐标算出相同的哈希值。',
           },
         },
         {
@@ -255,19 +274,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：所有类继承 Object；默认 equals 比较身份，默认 toString 不适合展示。',
+                text: '**万物皆承 Object**：不重写时，`toString` 只打类名加哈希，`equals` 只比 `==` 内存地址。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：equals 相等 ⇒ hashCode 必须相等；hashCode 相等不保证 equals 相等。',
+                text: '**成对绑定铁律**：只要重写了 `equals` 就必须用同一组字段重写 `hashCode`，确保“相等的对象必进同一个哈希桶”。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：哈希容器先按 hashCode 分桶、再按 equals 确认；重写 equals 必须同时重写 hashCode。',
+                text: '**签名防呆必贴 @Override**：`equals` 的参数永远是 `Object`，贴上 `@Override` 防止误写成重载。',
               },
               {
                 kind: 'scenario',
-                text: 'Point 展示可读 toString；BadPoint 只重写 equals，导致 HashSet 出现两个“相等”对象。',
+                text: '`Point` 改造了友好的坐标打印；`BadPoint` 现场演示了漏写 `hashCode` 是如何让 `HashSet` 去重彻底失效的。',
               },
             ],
           },
@@ -278,19 +297,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: '@Override public boolean equals(Object o) { ... }\n// 没有重写 hashCode',
-                why: '两个内容相等的对象哈希不同，HashSet / HashMap 会同时保留它们。',
-                right: '同时重写 hashCode，使用与 equals 相同的字段。',
+                wrong: '@Override public boolean equals(Object o) { ... }\n// 偷懒没写 hashCode()',
+                why: '平时单调 `a.equals(b)` 看不出毛病，一塞进 `HashMap` / `HashSet` 就查不到、去不掉重，排查起来极其折磨。',
+                right: '永远把 `equals` 和 `hashCode` 当成连体婴一起生成或编写。',
               },
               {
                 wrong: 'public boolean equals(Point other) { ... }',
-                why: '参数类型写成 Point 不是重写 Object.equals，而是重载；容器仍调用默认的身份比较。',
-                right: '签名为 `public boolean equals(Object other)`，并加 @Override。',
+                why: '参数不是 `Object`，没有覆盖 `Object.equals(Object)`，所有标准集合容器都不会调用你写的这个方法。',
+                right: '@Override\npublic boolean equals(Object other) { ... }',
               },
               {
-                wrong: 'equals 里用 `name == other.name` 比较字符串。',
-                why: '字符串 == 比较引用身份，内容相同也可能是 false。',
-                right: '用 `Objects.equals(name, other.name)`。',
+                wrong: '// 在 equals 里写：\nreturn this.name == other.name;',
+                why: '类里面的 `String` 字段也是对象引用，用 `==` 比又掉回第 2 章的地址比较坑里去了！',
+                right: 'return Objects.equals(this.name, other.name);',
               },
             ],
           },
@@ -301,39 +320,40 @@ public class Main {
       id: 'c5l2',
       chapter: 5,
       title: '手写 equals / hashCode 与 Objects 工具',
-      summary: 'equals 按“同引用 → 类型 → 字段”逐层判断；hashCode 用相同字段计算，Objects 工具能安全处理 null。',
+      summary: '掌握三步走标准模板与 Objects.equals / Objects.hash，哪怕字段里藏着 null 或数组也能写得滴水不漏。',
       steps: [
         {
           id: 'c5l2-s1',
           type: 'goal',
           content: {
-            text: '你能手写出与 IDE 生成等价的 equals / hashCode，并用 Objects.equals / Objects.hash 处理 null 与多字段。',
-            checklist: ['按顺序写 equals', '知道基本类型与引用类型的比较方式', '会用 Objects.hash'],
+            text: '看懂并能徒手写出和 IntelliJ IDEA 自动生成一模一样的标准 `equals` / `hashCode`，并避开“把可变对象塞进 HashSet 后改字段”的深坑。',
+            checklist: [
+              '背熟 equals 三步曲：同地址快返 → 验类型排空 → 强转比字段',
+              '会用 java.util.Objects.equals 与 Objects.hash 优雅防 null',
+              '明白为什么作为 HashMap Key 的字段绝不能在入桶后修改',
+            ],
           },
         },
         {
           id: 'c5l2-s2',
           type: 'concept',
           content: {
-            title: '一份可复用的手写模板',
+            title: 'IDE 生成那十几行代码到底在防什么？',
             paragraphs: [
-              'equals 的推荐顺序：同一引用直接 true → null / 类型不符返回 false → 强转 → 逐字段比较。',
-              '基本类型用 `==`；引用类型用 `Objects.equals`；double 用 `Double.compare`；数组用 `Arrays.equals`。',
-              'hashCode 用与 equals 相同的字段：从非零常量开始，`result = 31 * result + fieldHash`；或直接 `Objects.hash(...)`。',
-              '`getClass()` 要求运行时类型完全一致；`instanceof` 允许子类也相等。选择取决于继承语义，二者不能混用。',
-              '字段可变会破坏哈希容器：对象放入 HashMap 后修改参与 hashCode 的字段，就再也找不回来。',
-              '与 Python 的 `__eq__` / `__hash__` 类似：重写相等逻辑时，哈希逻辑必须同步。',
+              '在实际工作里我们常让 IDE 自动生成 `equals` 和 `hashCode`，但你得看得懂它每一行在防什么雷。标准的 `equals(Object o)` 永远是紧凑的**三步走**：① **`if (this == o) return true;`**（如果是自己跟自己比，不用往下拆字段了，直接秒回 `true`）；② **`if (o == null || getClass() != o.getClass()) return false;`**（或者没有子类继承细分时写 `if (!(o instanceof MyClass)) return false;`——顺手把 `o == null` 也安全挡掉了）；③ 放心强转类型，逐个比对核心业务字段。',
+              '比对字段时不同类型各有讲究：基本整数/布尔直接用 `==`；对象引用（如 `String`）可能为 `null`，直接调 `this.name.equals(...)` 会炸空指针，用 JDK 1.7+ 自带的 **`Objects.equals(a, b)`** 最省心（两边都为 `null` 返回 `true`，一边为 `null` 返回 `false`，都不空才调 `a.equals(b)`）；浮点数用 `Double.compare(a, b) == 0`；数组字段则要用 `Arrays.equals(arr1, arr2)`。',
+              '至于 `hashCode()`，经典算法是从 `1` 开始反复乘质数 `31` 再加字段哈希（`result = 31 * result + fieldHash`），日常不追求极致微秒级压榨时，直接写一句 **`return Objects.hash(field1, field2);`** 就行，底层自动帮你判空并按 `31` 累乘！',
             ],
             table: {
-              headers: ['字段类型', 'equals 比较', 'hashCode 参与方式'],
+              headers: ['字段类型', 'equals 里怎么比最稳', 'hashCode 里怎么算'],
               rows: [
-                ['int / long / boolean', '`==`', '直接使用或 `Long.hashCode`'],
-                ['double', '`Double.compare(a, b) == 0`', '`Double.hashCode`'],
-                ['String / 对象', '`Objects.equals`', '对象自身的 hashCode'],
-                ['数组', '`Arrays.equals`', '`Arrays.hashCode`'],
+                ['`int / long / boolean`', '直接 `a == b`', '装进 `Objects.hash(...)` 或 `Long.hashCode(v)`'],
+                ['`double / float`', '`Double.compare(a, b) == 0`（妥善处理 `NaN`）', '`Double.hashCode(v)`'],
+                ['`String` / 其他引用对象', '`Objects.equals(a, b)`（自动防 `null`！）', '`Objects.hash(...)`（遇到 `null` 自动记为 `0`）'],
+                ['一维数组 `int[] / String[]`', '`Arrays.equals(a, b)`（千万别对数组调 `.equals`！）', '`Arrays.hashCode(a)`'],
               ],
             },
-            note: '`Objects.hash(...)` 内部就是 31 累乘；字段多时更省事，字段少时手写更直观。',
+            note: '**千万记住一条铁律**：对象一旦作为 Key 放进了 `HashMap` 或放进了 `HashSet`，**绝对不要再修改参与 `hashCode` 计算的字段**！否则它的新哈希变了，人却还躺在按旧哈希分进去的老筐里——你去查查不到，想 `remove` 删也删不掉，活生生变成内存钉子户！所以尽量用 `final` 不可变字段做 Key。',
           },
         },
         {
@@ -342,11 +362,11 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：带 null 字段的 equals',
+                name: '场景 1：字段可能为 null 时，Objects.equals 稳如泰山',
                 code: `import java.util.Objects;
 
 class Profile {
-    String nickname;
+    final String nickname;
 
     Profile(String nickname) {
         this.nickname = nickname;
@@ -370,7 +390,7 @@ class Profile {
     }
 }
 
-public class NullFieldDemo {
+public class NullSafeEqualsDemo {
     public static void main(String[] args) {
         System.out.println(new Profile(null).equals(new Profile(null)));
         System.out.println(new Profile(null).equals(new Profile("Ada")));
@@ -378,24 +398,22 @@ public class NullFieldDemo {
 }`,
                 output: 'true\nfalse',
                 lineNotes: {
-                  12: '同一引用直接返回 true，是最快的路径。',
-                  15: '类型不符返回 false；也顺便排除了 null。',
-                  19: '用 Objects.equals 比较字段，两边都为 null 时返回 true。',
-                  24: 'hashCode 用相同字段；Objects.hash 能处理 null。',
-                  30: '两个 nickname 都为 null，equals 为 true。',
-                  31: 'null 与 "Ada" 不相等，返回 false。',
+                  12: '第一步：同一个引用直接返回 `true`。',
+                  15: '第二步：在 Java 里 `null instanceof 任何类` 永远是 `false`，一句话同时拦住了 `null` 和外星类型。',
+                  19: '第三步：`Objects.equals` 安全兜底——两个未填昵称（`null`）的资料相等，一个 `null` 一个 `"Ada"` 不相等，全程零空指针风险。',
+                  24: '`Objects.hash(null)` 安全返回固定整数，不会崩。',
                 },
-                takeaway: '**一般规则**：引用字段一律用 Objects.equals；自己写 `a.equals(b)` 时，a 为 null 会直接抛异常。',
+                takeaway: '**空安全口诀**：在 `equals` 里只要比引用类型字段，无脑上 `Objects.equals(this.f, that.f)`。',
               },
               {
-                name: '场景 2：equals + hashCode 让 Set 正确去重',
+                name: '场景 2：完整配齐 equals + hashCode 后，HashSet 精准去重',
                 code: `import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
 class Book {
-    String isbn;
-    String title;
+    final String isbn;
+    final String title;
 
     Book(String isbn, String title) {
         this.isbn = isbn;
@@ -407,7 +425,7 @@ class Book {
         if (this == other) {
             return true;
         }
-        if (!(other instanceof Book)) {
+        if (other == null || getClass() != other.getClass()) {
             return false;
         }
         Book book = (Book) other;
@@ -421,25 +439,22 @@ class Book {
     }
 }
 
-public class BookSet {
+public class BookSetDemo {
     public static void main(String[] args) {
         Set<Book> books = new HashSet<>();
-        books.add(new Book("978-1", "Java"));
-        books.add(new Book("978-1", "Java"));
+        books.add(new Book("978-7-111", "Java 1.8 实战"));
+        books.add(new Book("978-7-111", "Java 1.8 实战"));
         System.out.println(books.size());
     }
 }`,
                 output: '1',
                 lineNotes: {
-                  16: '同一引用直接相等。',
-                  19: '类型检查。',
-                  23: '两个字段都相等才算相等。',
-                  29: 'hashCode 使用与 equals 完全相同的字段。',
-                  36: '两个内容相同的 Book。',
-                  37: 'hashCode 相同 → 同一个桶 → 再用 equals 确认 → 只保留一个。',
-                  38: '集合大小为 1。',
+                  6: '参与哈希计算的 `isbn` 和 `title` 都声明为 `final`，杜绝入桶后被篡改。',
+                  19: '这里展示了 IDE 默认生成的另一种写法 `getClass() != other.getClass()`，要求运行时必须是完完全全同一个类。',
+                  29: '`equals` 比了哪几个字段，`Objects.hash` 就传完全相同的那几个字段。',
+                  37: '第二次添加同书号同书名的对象时，`hashCode` 命中同一个桶、`equals` 确认为重复，自动去重，最终大小 `1`。',
                 },
-                takeaway: '**一般规则**：equals 与 hashCode 使用同一组字段，哈希容器才能正确去重。',
+                takeaway: '**字段对齐原则**：`hashCode` 用到的字段集合必须是 `equals` 所比字段集合的同一套（或子集），绝不能多纳入 `equals` 没比的无关随机字段！',
               },
             ],
           },
@@ -448,17 +463,26 @@ public class BookSet {
           id: 'c5l2-s4',
           type: 'quiz',
           content: {
-            kind: 'choice',
-            question: '下面哪种 equals 实现最稳妥？',
-            options: [
-              '直接比较所有字段，包括用 == 比较 String',
-              '先判断 same reference 与类型，再用 Objects.equals 比较引用字段',
-              '只比较 hashCode',
-              '用 toString 比较',
+            kind: 'order',
+            question: '请把手动编写 `equals(Object other)` 方法内部的标准检查步骤按先后顺序排好：',
+            lines: [
+              'if (this == other) return true;',
+              'if (!(other instanceof Item)) return false;',
+              'Item that = (Item) other;',
+              'return Objects.equals(this.name, that.name) && this.price == that.price;',
             ],
-            answerIndex: 1,
-            explanation:
-              '先处理同一引用和类型不匹配，再逐字段比较；引用字段用 Objects.equals 处理 null。hashCode 相同不代表内容相同，toString 也不是可靠的相等判断。',
+            explanation: '先做成本最低的自身地址判断 → 再验明类型正身并排除 `null`（否则直接强转会炸 `ClassCastException` 或空指针）→ 安全强转 → 逐字段比对。',
+          },
+        },
+        {
+          id: 'c5l2-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'fill',
+            question: '执行 `java.util.Objects.equals(null, null)` 返回的布尔值是什么？',
+            answers: ['true'],
+            placeholder: 'true 或 false',
+            explanation: '`Objects.equals(a, b)` 的源码只有一行：`return (a == b) || (a != null && a.equals(b));`。当两边都是 `null` 时，开头的 `a == b` 直接成立，安全返回 `true`！',
           },
         },
         {
@@ -466,9 +490,9 @@ public class BookSet {
           type: 'coding',
           content: {
             exerciseId: 'c5l2-item',
-            task: '实现 `Item` 的 equals / hashCode（name 与 price 都相同才算相等）。读入 n 与 n 个 `name price`，用 HashSet 去重后输出集合大小。',
-            io: `输入：n，随后 n 行 "name price"
-输出：不同 Item 的数量
+            task: '补全 `Item` 的 `equals` 与 `hashCode`（`name` 与 `price` 都相同时算同一件商品）。读入 `n` 及 `n` 条商品记录，放进 `HashSet` 去重后输出不同商品的数量。',
+            io: `输入：整数 n，随后 n 行 "name price"
+输出：去重后的 Item 数量
 样例：输入 3 / book 10 / book 10 / pen 5 → 输出 2
 约束：name 与 price 都参与相等判断。`,
             skeleton: `import java.util.HashSet;
@@ -488,13 +512,13 @@ public class Main {
 
         @Override
         public boolean equals(Object other) {
-            // 比较 name 与 price
+            // 按三步走比较 name 与 price
             return false;
         }
 
         @Override
         public int hashCode() {
-            // 与 equals 一致
+            // 与 equals 使用相同字段
             return 0;
         }
     }
@@ -503,30 +527,30 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
         Set<Item> items = new HashSet<>();
-        // 读入 n 个 Item 并加入集合
+        // 循环读入 n 个 Item（scanner.next() 和 scanner.nextInt()）并加入 items
         System.out.println(items.size());
     }
 }`,
             hints: [
-              '概念回顾：HashSet 先用 hashCode 分桶，再用 equals 确认。',
-              '解题方向：equals 判断类型与两个字段；hashCode 用 Objects.hash(name, price)。',
-              '关键 API：`Objects.equals`、`Objects.hash`。',
+              '概念回顾：`HashSet.add` 去重全靠 `hashCode` 先分桶、`equals` 再核对，缺一不可。',
+              '解题方向：`equals` 检查类型后用 `Objects.equals(name, item.name) && price == item.price`；`hashCode` 返回 `Objects.hash(name, price)`。',
+              '关键细节：别忘了在 `main` 里写 `for` 循环读入 `n` 条数据塞进 `items`！',
             ],
             tests: [
               {
-                label: '两条重复',
+                label: '两条完全重复',
                 kind: 'normal',
                 stdin: '3\nbook 10\nbook 10\npen 5\n',
                 expectedStdout: '2\n',
               },
               {
-                label: '空集合',
+                label: '0 条商品',
                 kind: 'edge',
                 stdin: '0\n',
                 expectedStdout: '0\n',
               },
               {
-                label: '同名不同价',
+                label: '同名不同价不算重复',
                 kind: 'tricky',
                 stdin: '2\nbook 10\nbook 20\n',
                 expectedStdout: '2\n',
@@ -576,7 +600,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              'equals 与 hashCode 使用同一组字段，HashSet 才能把内容相同的对象认成同一个元素。同名不同价的对象不相等，所以会保留两个。',
+              '`equals` 与 `hashCode` 同时锚定 `name` 和 `price` 两个 `final` 字段：完全一致的 `book 10` 被合并为 1 条，而价格不同的 `book 20` 正常保留。',
           },
         },
         {
@@ -586,19 +610,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：equals 按“同引用 → 类型 → 字段”顺序判断；引用字段用 Objects.equals。',
+                text: '**手写 equals 固定三拍**：`this == other` 秒回 `true` → 类型不符（含 `null`）回 `false` → 强转后基本类型用 `==`、对象用 `Objects.equals`、数组用 `Arrays.equals`。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：hashCode 必须使用与 equals 相同的一组字段，保证相等对象哈希相同。',
+                text: '**hashCode 偷懒首选**：`Objects.hash(f1, f2, ...)` 一行搞定多字段组合与 `null` 防护；若含数组字段则单独传 `Arrays.hashCode(arr)`。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：参与 equals / hashCode 的字段应保持稳定；不要在放入哈希容器后修改它们。',
+                text: '**Key 字段只读原则**：用作 `HashMap` Key 或放入 `HashSet` 的对象，参与哈希的字段一律设计成 `final` 不可变，杜绝入桶后改值失联。',
               },
               {
                 kind: 'scenario',
-                text: 'Profile 展示 null 字段安全比较；Book / Item 展示 equals + hashCode 让集合正确去重。',
+                text: '`Profile` 展示了空昵称下的零异常判等；`Book` 与 `Item` 展示了业务实体在 `HashSet` 中的可靠去重。',
               },
             ],
           },
@@ -609,19 +633,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'return name.equals(other.name) && price == other.price;',
-                why: 'name 为 null 时抛 NullPointerException；other 也可能是 null。',
-                right: '先做类型检查，再用 `Objects.equals(name, other.name)`。',
+                wrong: 'int[] tags;\n// equals 里直接写 Objects.equals(this.tags, that.tags)',
+                why: 'Java 数组没有重写 `equals`！`Objects.equals` 调数组的 `.equals` 依然是在比数组内存地址！',
+                right: '数组字段必须用 `Arrays.equals(this.tags, that.tags)`，哈希用 `Arrays.hashCode(this.tags)`。',
               },
               {
-                wrong: 'equals 用 instanceof，hashCode 用 getClass 的字段，二者混用。',
-                why: '相等判断与哈希口径不一致，子类场景会出现契约破坏。',
-                right: '统一选择 getClass 或 instanceof，并在两者中使用同一组字段。',
+                wrong: 'Set<User> set = new HashSet<>();\nset.add(u);\nu.setEmail("new@example.com"); // email 参与了 hashCode！\nset.contains(u); // 居然返回 false！',
+                why: '`u` 躺在旧 `email` 算出来的老桶里，`contains` 按新 `email` 跑去新桶找，当然找不着了！',
+                right: '不要用可变字段做哈希依据；非改不可时，必须先 `set.remove(u)` → 改值 → 再 `set.add(u)`。',
               },
               {
-                wrong: '把对象放进 HashSet 后再修改参与 hashCode 的字段。',
-                why: '哈希值变化后，对象仍在旧的桶里，contains / remove 会找不到它。',
-                right: '哈希容器中的 key 使用不可变字段，或先移除再修改再放回。',
+                wrong: 'equals 比了 (id, name)，hashCode 却写成了 Objects.hash(id, name, updatedAt)',
+                why: '`hashCode` 多塞了一个 `equals` 不关心的 `updatedAt`，导致两个 `equals` 为 `true` 的对象算出不同哈希值，直接违背契约！',
+                right: '确保 `hashCode` 使用的字段不超出 `equals` 比较的字段范围。',
               },
             ],
           },

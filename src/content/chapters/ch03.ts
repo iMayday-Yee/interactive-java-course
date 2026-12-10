@@ -4,45 +4,47 @@ export const chapter03: Chapter = {
   id: 'chapter-3',
   number: 3,
   title: '面向对象基础',
-  subtitle: '类与对象、构造器与 this、访问修饰符与封装、static 与包。先把“数据 + 行为”的组织方式建立起来。',
+  subtitle: '类与对象到底是什么关系、为什么要加 private 锁起来、static 归谁管——把写 Java 最核心的组织代码方式建立起来。',
   lessons: [
     {
       id: 'c3l1',
       chapter: 3,
       title: '类与对象：字段、方法、构造器、this',
-      summary: '类是模板，对象是实例；构造器负责初始化，this 指向当前对象，对象变量保存的是引用。',
+      summary: '类是施工图纸，new 出来的对象才是堆里的真房子；变量手里拿的只是写着门牌号的纸条（引用）。',
       steps: [
         {
           id: 'c3l1-s1',
           type: 'goal',
           content: {
-            text: '你能定义一个带字段、方法、构造器的类，用 new 创建对象，并解释 this 在参数与字段同名时的作用。',
-            checklist: ['区分类与对象', '知道构造器没有返回类型', '会判断两个对象变量是否指向同一个对象'],
+            text: '能亲手写出一个带字段、构造器、业务方法的类，用 `new` 造出独立的对象，并看透 `this` 和对象引用的本质。',
+            checklist: [
+              '用“图纸与真房子”分清类（Class）和对象（Object）',
+              '记住构造器与类同名且连 void 都不能写',
+              '看懂两个变量指向同一个对象时为什么改一处另一处也跟着变',
+            ],
           },
         },
         {
           id: 'c3l1-s2',
           type: 'concept',
           content: {
-            title: '类是模板，对象是实例',
+            title: '图纸、真房子与门牌号纸条',
             paragraphs: [
-              '类描述“有哪些字段、能做哪些动作”；对象是依据这个模板创建出来的实例，每个实例有自己的字段副本。',
-              '`new ClassName(...)` 分配一个对象并调用构造器，返回该对象的引用。对象变量保存的是引用，不是对象本身。',
-              '字段表示状态，方法表示行为。实例方法可以直接访问本对象的字段。',
-              '构造器与类同名、没有返回类型；`new` 时自动调用。没有手写任何构造器时，编译器提供一个无参默认构造器。',
-              '`this` 指向当前对象。参数与字段同名时，必须用 `this.field = field` 区分。',
-              'Java 没有指针运算；对象变量可以为 null，表示没有指向任何对象。对 null 调用方法会抛 `NullPointerException`。',
+              '如果你平时写 Go 习惯了 `struct` + 方法，Java 的 **`class`（类）** 其实很好懂：它就是把“这件东西有哪些数据（**字段 Field**）”和“它能干哪些活（**方法 Method**）”写在了一张设计图纸里。图纸本身不能住人，只有当你执行 **`new BankAccount(...)`** 时，JVM 才照着图纸在堆内存里盖出一栋真房子——这栋真房子就叫**对象（Object / 实例 Instance）**。',
+              '**最关键的一点**：变量 `BankAccount acc = new BankAccount(...);` 里装的并不是那栋房子本身，而是一张**写着门牌号的纸条（引用 Reference）**。如果你再写一句 `BankAccount copy = acc;`，只是把门牌号复印了一张，两张纸条指的还是**同一栋房子**！如果纸条上啥也没写（`acc = null`），你却顺着它去敲门调方法（`acc.deposit(...)`），JVM 就会当场抛出大名鼎鼎的 **`NullPointerException`（空指针异常）**。',
+              '盖房子时总得把初始户名、初始余额填好吧？负责干这事的特殊方法叫**构造器（Constructor）**：它的名字必须**和类名一字不差**，而且**不能写任何返回类型（连 `void` 都不准写，一写 `void` 就退化成普通方法了）**。如果你一个构造器都没写，`javac` 会免费送你一个无参空构造器；但只要你自己写了哪怕一个有参构造器，免费的默认无参构造器就收回了。',
+              '那方法里常见的 **`this`** 是谁？谁正在调这个方法，`this` 就指谁（相当于 Go 方法接收者 `self/a` 或 Python 的 `self`）。特别是构造器参数和字段同名时（比如都叫 `owner`），必须写 **`this.owner = owner;`**——左边的 `this.owner` 是当前房子的字段，右边的 `owner` 是传进来的参数。',
             ],
             table: {
-              headers: ['概念', 'Java', 'Go / Python 对照'],
+              headers: ['面向对象概念', 'Java 写法', '对标 Go / Python'],
               rows: [
-                ['定义类型', '`class`', 'Go `struct` + 方法；Python `class`'],
-                ['创建实例', '`new ClassName(...)`', 'Go 结构体字面量；Python `ClassName(...)`'],
-                ['当前实例', '`this`', 'Go 接收者；Python `self`'],
-                ['空引用', '`null`', 'Go 零值 / nil 指针；Python `None`'],
+                ['定义数据结构+行为', '`class BankAccount { ... }`', 'Go `type BankAccount struct` + 方法；Python `class`'],
+                ['造一个新实例', '`new BankAccount("Ada", 100)`', 'Go `&BankAccount{...}`；Python `BankAccount(...)`'],
+                ['指代当前实例自己', '`this`（不重名时可省略 `this.`）', 'Go 显式接收者变量；Python 显式 `self`'],
+                ['没指向任何对象', '`null`', 'Go `nil` 指针；Python `None`'],
               ],
             },
-            note: '对象变量之间的赋值复制的是引用：两个变量可以指向同一个对象，通过任一变量修改字段，另一个变量都能看到。',
+            note: '每 `new` 一次，堆里就多出一份独立的字段；而方法代码在内存里只有一份，靠传入隐藏的 `this` 知道当前在改哪一个对象的数据。',
           },
         },
         {
@@ -51,7 +53,7 @@ export const chapter03: Chapter = {
           content: {
             scenarios: [
               {
-                name: '场景 1：银行账户对象',
+                name: '场景 1：银行账户——构造器初始化与 this 区分同名参数',
                 code: `public class BankAccount {
     String owner;
     long balanceCents;
@@ -73,19 +75,18 @@ export const chapter03: Chapter = {
 }`,
                 output: 'Ada: 12500',
                 lineNotes: {
-                  2: '字段 `owner` 保存户名；每个对象都有自己的这一份。',
-                  3: '金额用 long 表示“分”，避免浮点误差。',
-                  5: '构造器与类同名、没有返回类型。',
-                  6: '参数名与字段名相同，`this.owner` 明确指向当前对象的字段。',
-                  10: '实例方法直接读写本对象的 `balanceCents`。',
-                  15: '`new` 创建对象并调用构造器，返回引用赋给 `account`。',
-                  16: '通过引用调用方法；修改的是该对象自己的字段。',
-                  17: '读取字段并输出最终结果。',
+                  2: '每个 `BankAccount` 实例各自拥有一份 `owner` 字段。',
+                  3: '真金白银用 `long` 存“分”（10000 分 = 100 元），彻底避开 `double` 的小数精度误差。',
+                  5: '构造器：与类同名、无返回类型，在 `new` 的那一刻自动执行。',
+                  6: '`this.owner` 指当前对象的字段，右边的 `owner` 是参数；不加 `this.` 就会变成“参数赋给参数自己”的白忙活！',
+                  11: '这里参数叫 `cents`，跟字段 `balanceCents` 不重名，直接写 `balanceCents` 就等价于 `this.balanceCents`。',
+                  15: '`new` 在堆上造好对象并跑完构造器，把门牌号（引用）交给变量 `account`。',
+                  16: '顺着引用找到 Ada 的那个账户对象，把余额加上 2500 分。',
                 },
-                takeaway: '**一般规则**：字段存状态、方法改状态；构造器负责把对象初始化到合法状态。',
+                takeaway: '**构造器的职责**：让对象一出生就处于信息齐全、合法可用的状态，避免造出半成品。',
               },
               {
-                name: '场景 2：两个矩形对象互不影响',
+                name: '场景 2：两次 new 互不干扰 vs 复制引用共享同一对象',
                 code: `public class Rectangle {
     int width;
     int height;
@@ -102,19 +103,20 @@ export const chapter03: Chapter = {
     public static void main(String[] args) {
         Rectangle a = new Rectangle(3, 4);
         Rectangle b = new Rectangle(5, 2);
+        Rectangle alias = a;
+        alias.width = 10;
         System.out.println(a.area() + " " + b.area());
     }
 }`,
-                output: '12 10',
+                output: '40 10',
                 lineNotes: {
-                  2: '每个 Rectangle 对象都有自己的 width / height。',
-                  7: '构造器把参数写入当前对象的字段。',
-                  11: '`area()` 是实例方法，读取的是调用它的那个对象的字段。',
-                  15: '第一个对象：3×4。',
-                  16: '第二个对象：5×2；它与 a 完全独立。',
-                  17: '同一个方法定义，作用在不同对象上得到不同结果。',
+                  15: '第一次 `new`：1 号矩形（宽 3 高 4）。',
+                  16: '第二次 `new`：2 号矩形（宽 5 高 2），和 1 号完全是两栋独立的房子。',
+                  17: '**没写 `new`！** `alias = a` 只是把 1 号矩形的门牌号复印给了 `alias`。',
+                  18: '通过 `alias` 把宽改成 `10`，改的就是 1 号矩形本身！',
+                  19: '所以 `a.area()` 变成了 `10 * 4 = 40`，而独立的 `b.area()` 依然是 `5 * 2 = 10`。',
                 },
-                takeaway: '**一般规则**：方法定义只有一份，字段每个实例一份；方法的结果取决于调用它的对象。',
+                takeaway: '**数清堆里有几个对象**：别数有几个变量，去数执行了几次 **`new`**！',
               },
             ],
           },
@@ -124,10 +126,25 @@ export const chapter03: Chapter = {
           type: 'quiz',
           content: {
             kind: 'choice',
-            question: '下面哪个构造器声明是合法的？',
-            options: ['`void BankAccount() {}`', '`BankAccount() {}`', '`static BankAccount() {}`', '`BankAccount(int x) { return x; }`'],
+            question: '假设类名叫 `Order`，下面哪一个才是合法的构造器声明？',
+            options: [
+              '`void Order() {}`',
+              '`Order(String id) { this.id = id; }`',
+              '`static Order() {}`',
+              '`Order Order() { return this; }`',
+            ],
             answerIndex: 1,
-            explanation: '构造器与类同名，没有返回类型（连 void 也不能写），也不能是 static。写返回类型就变成普通方法了。',
+            explanation: '构造器必须与类同名，**绝不能写返回类型（连 `void` 都不能写）**，也不能加 `static`。一旦写了 `void Order()`，编译器就把它当成一个碰巧和类同名的普通方法了！',
+          },
+        },
+        {
+          id: 'c3l1-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'judge',
+            statement: '如果一个类里你只手写了一个有参构造器 `Box(int size)`，那么外部依然可以直接调用无参的 `new Box()`。',
+            answer: false,
+            explanation: '只要你手写了任何一个构造器，编译器就**不再自动赠送**默认的无参构造器了！如果你既想要 `new Box(10)` 又想要 `new Box()`，必须自己把无参构造器 `Box() {}` 也显式写出来（后续学 Spring / Jackson 反序列化 JSON 时尤其常见！）。',
           },
         },
         {
@@ -135,7 +152,7 @@ export const chapter03: Chapter = {
           type: 'coding',
           content: {
             exerciseId: 'c3l1-box',
-            task: '实现 `Box` 类：三个 int 字段、接收三个参数的构造器、返回体积的 `volume()`。在 main 中读入长宽高并输出体积。',
+            task: '补全 `Box` 类：在构造器中用 `this` 初始化长、宽、高三个 `int` 字段，并实现返回体积的 `volume()` 方法。',
             io: `输入：三个整数（长 宽 高）
 输出：体积
 样例：输入 2 3 4 → 输出 24
@@ -149,11 +166,11 @@ public class Main {
         int height;
 
         Box(int length, int width, int height) {
-            // 用 this 初始化字段
+            // 用 this 初始化三个字段
         }
 
         int volume() {
-            // 返回体积
+            // 返回长 × 宽 × 高
             return 0;
         }
     }
@@ -165,9 +182,9 @@ public class Main {
     }
 }`,
             hints: [
-              '概念回顾：构造器负责初始化字段；`this.field = field` 用来区分同名参数。',
-              '解题方向：构造器里给三个字段赋值；`volume()` 返回三者乘积。',
-              '关键 API：不需要额外 API，直接用字段乘法。',
+              '概念回顾：参数与字段同名时，写 `this.length = length;` 把参数存进当前对象的字段里。',
+              '解题方向：构造器依次赋值三个字段；`volume()` 返回 `length * width * height`。',
+              '关键语法：`this.字段名 = 参数名;`。',
             ],
             tests: [
               {
@@ -215,7 +232,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              '构造器把三个参数写进当前对象的字段，`volume()` 读取的也是同一对象的字段。用 this 区分同名参数，避免把参数赋给参数自己。',
+              '构造器用 `this.` 把传入的长宽高准确写进当前 `Box` 实例的字段里；`volume()` 没有同名参数遮蔽，直接相乘三个字段即可。',
           },
         },
         {
@@ -225,19 +242,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：类定义模板，对象是实例；字段每个实例一份，方法定义共享一份。',
+                text: '**分清图纸与实例**：`class` 只定义结构；每执行一次 `new` 才在堆里分配一个拥有独立字段的新对象。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：构造器与类同名且没有返回类型；`new` 分配对象并调用构造器。',
+                text: '**构造器三要素**：与类完全同名、连 `void` 都不写、手写有参构造器后默认无参构造器自动消失。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：参数与字段同名时用 `this.field = parameter`；对象变量保存引用，null 调用方法会抛 NPE。',
+                text: '**引用赋值不复制对象**：`b = a` 只是多了一张指向同一个对象的门牌号纸条；对 `null` 引用调方法或读字段必抛 `NullPointerException`。',
               },
               {
                 kind: 'scenario',
-                text: '银行账户展示状态修改；两个矩形展示实例字段彼此独立。',
+                text: '银行账户演示了构造器初始化与 `this` 解重名；矩形别名演示了两个引用共享同一个堆对象的效果。',
               },
             ],
           },
@@ -248,19 +265,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'BankAccount account;\naccount.deposit(100);',
-                why: '只声明了引用，没有用 new 创建对象；account 为 null。',
-                right: 'BankAccount account = new BankAccount(...); 再调用方法。',
+                wrong: 'BankAccount account = null;\naccount.deposit(100);',
+                why: '纸条上还没写门牌号（`null`），根本没有对象可调，运行时直接报 `NullPointerException`。',
+                right: 'BankAccount account = new BankAccount("Ada", 0);\naccount.deposit(100);',
               },
               {
-                wrong: 'void BankAccount(int x) { ... }',
-                why: '构造器不能写返回类型；这会被当成一个普通方法，导致 new 时找不到构造器。',
-                right: 'BankAccount(int x) { ... }',
+                wrong: 'public void BankAccount(String owner) { ... }',
+                why: '不小心加上了 `void`，编译器把它当普通方法，结果 `new BankAccount("Ada")` 时报错找不到构造器！',
+                right: 'public BankAccount(String owner) { ... } // 去掉 void',
               },
               {
                 wrong: 'BankAccount(String owner) {\n    owner = owner;\n}',
-                why: '参数与字段同名，`owner = owner` 是参数自赋值，字段仍是默认值 null。',
-                right: 'this.owner = owner;',
+                why: '左右两边就近指的都是参数 `owner`（自己赋给自己），对象的字段 `this.owner` 依然是默认的 `null`！',
+                right: 'BankAccount(String owner) {\n    this.owner = owner;\n}',
               },
             ],
           },
@@ -271,38 +288,40 @@ public class Main {
       id: 'c3l2',
       chapter: 3,
       title: '访问修饰符与封装',
-      summary: '用 private 隐藏字段、用 public 方法维护规则；访问级别决定谁能看到成员。',
+      summary: '把金库锁进 private，只开受控的业务柜台窗口——这就是封装真正的意义，绝不是机械生成一堆 getter/setter。',
       steps: [
         {
           id: 'c3l2-s1',
           type: 'goal',
           content: {
-            text: '你能写出四种访问级别的适用范围，把一个暴露字段的类重构成封装良好的类，并在方法里守住对象的不变量。',
-            checklist: ['记住四种访问级别的作用范围', '知道 default 不是 public', '会把校验放进 setter / 构造器'],
+            text: '分清 Java 四档访问权限的边界，理解为什么要把字段藏进 `private`，学会在方法入口守住数据的业务规矩。',
+            checklist: [
+              '按从严到宽排清 private → 默认（包级）→ protected → public',
+              '明白“不写修饰符”不是 private，而是同包可见',
+              '理解真封装是“守规矩的业务方法”，而不是无脑暴露裸 setter',
+            ],
           },
         },
         {
           id: 'c3l2-s2',
           type: 'concept',
           content: {
-            title: '四种访问级别',
+            title: '为什么要把字段锁起来？',
             paragraphs: [
-              '`private`：只在当前类内可见。字段通常设为 private。',
-              '默认（不写修饰符，也叫 package-private）：同一个包内可见，包外不可见。',
-              '`protected`：同一个包内可见；不同包的子类也能访问（受继承规则限制）。',
-              '`public`：任何地方可见。对外 API 才用 public，不要把所有成员都标成 public。',
-              '**封装**不是“加一个 getter 就完事”，而是让外部只能通过你允许的方法改变状态，并在方法里维护不变量，例如余额不能为负、温度不能低于绝对零度。',
+              '假如上一节的 `BankAccount` 把余额写成 `public long balanceCents;`，会发生什么？项目里任何角落的代码都能随手写一句 `account.balanceCents = -999999;` 把余额改成负数，或者绕过流水日志直接改账。等线上账目乱了，你得在几百个文件里大海捞针查是谁改的。',
+              '**封装（Encapsulation）**的思路就像银行管钱：把金库大门用 **`private`** 彻底锁死（除当前类自己外，谁也碰不到 `balanceCents` 字段），只在外面开两个正规柜台窗口——`deposit(存款)` 和 `withdraw(取款)`。所有金额必须先在窗口验明“是不是正数、余额够不够”才能进出金库。这样一来，**“余额永远不会变负数”这条业务铁律，只靠 `BankAccount` 自己一个类就守住了**！',
+              'Java 一共提供从严到宽 **4 档访问控制**（比 Go 只靠“首字母大小写分包内/包外”多出了“仅本类私有”和“跨包子类可见”两档精细控制）：',
             ],
             table: {
-              headers: ['修饰符', '同一个类', '同一个包', '不同包子类', '任何位置'],
+              headers: ['修饰符（从严到宽）', '本类内部', '同一个 package 内', '不同包的子类', '全世界任意地方'],
               rows: [
-                ['`private`', '是', '否', '否', '否'],
-                ['默认', '是', '是', '否', '否'],
-                ['`protected`', '是', '是', '是', '否'],
-                ['`public`', '是', '是', '是', '是'],
+                ['`private`（字段首选）', '能', '不能', '不能', '不能'],
+                ['不写（默认包级 package-private）', '能', '能', '不能', '不能'],
+                ['`protected`（留给子类扩展）', '能', '能', '能', '不能'],
+                ['`public`（正式对外接口）', '能', '能', '能', '能'],
               ],
             },
-            note: '本课程的执行服务拒绝带 package 声明的代码；“同一个包”的行为可以在概念上理解，练习里只写默认包。',
+            note: '很多初学者以为“封装 = 字段标 `private` + 用 IDE 一键生成所有 `getXxx / setXxx`”。其实如果无脑给了个没任何校验的 `setBalance(long v)`，那跟裸奔 `public` 字段几乎没区别！只暴露业务真正需要的改动动作，才是好封装。',
           },
         },
         {
@@ -311,15 +330,15 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：余额只能通过受控方法变化',
+                name: '场景 1：金库锁死、柜台验钞的 SafeAccount',
                 code: `public class SafeAccount {
     private long balanceCents;
 
-    SafeAccount(long balanceCents) {
-        if (balanceCents < 0) {
-            throw new IllegalArgumentException("余额不能为负");
+    public SafeAccount(long initialCents) {
+        if (initialCents < 0) {
+            throw new IllegalArgumentException("初始余额不能为负");
         }
-        this.balanceCents = balanceCents;
+        this.balanceCents = initialCents;
     }
 
     public void deposit(long cents) {
@@ -342,31 +361,29 @@ public class Main {
 }`,
                 output: '1500',
                 lineNotes: {
-                  2: '余额是 private，外部不能直接改。',
-                  5: '构造器先校验，再写入字段；对象创建后余额一定非负。',
-                  11: '存款方法自己判断参数合法性。',
-                  12: '非正数直接返回，外部无法用“存负数”减少余额。',
-                  18: '只读取余额，不提供直接设置余额的方法。',
-                  24: '存 500 成功。',
-                  25: '存 -200 被忽略。',
-                  26: '最终余额 1500。',
+                  2: '`private` 锁死余额字段，外部如果硬写 `account.balanceCents = -1` 连编译都过不了。',
+                  5: '构造器守住第一道门：不允许造出天生负余额的坏账户。',
+                  11: '唯一修改入口 `deposit`（故意不提供 `setBalanceCents`！）。',
+                  12: '想借“存负数”偷偷扣钱？直接拦截挡回！',
+                  18: '只提供只读查询窗口 `getBalanceCents()`。',
                 },
-                takeaway: '**一般规则**：字段 private，修改入口 public；把校验放在入口里，保证任何调用路径都不会破坏不变量。',
+                takeaway: '**设计心法**：先全部标 `private`，再抠门地问自己“外部真的需要直接改它吗？”，需要才开受控的 `public` 方法。',
               },
               {
-                name: '场景 2：温度设置器的边界',
-                code: `public class Temperature {
+                name: '场景 2：带物理底线校验的温度计',
+                code: `public class Thermometer {
     private double celsius;
 
-    Temperature(double celsius) {
-        this.celsius = celsius;
+    public Thermometer(double celsius) {
+        setCelsius(celsius);
     }
 
     public void setCelsius(double value) {
         if (value < -273.15) {
+            System.out.println("忽略非法温度：" + value);
             return;
         }
-        celsius = value;
+        this.celsius = value;
     }
 
     public double getCelsius() {
@@ -374,19 +391,18 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        Temperature t = new Temperature(20);
-        t.setCelsius(-300);
+        Thermometer t = new Thermometer(25.0);
+        t.setCelsius(-300.0);
         System.out.println(t.getCelsius());
     }
 }`,
-                output: '20.0',
+                output: '忽略非法温度：-300.0\n25.0',
                 lineNotes: {
-                  2: '温度字段 private，外部只能通过方法修改。',
-                  9: 'setter 拒绝低于绝对零度的值。',
-                  12: '合法值才写入字段。',
-                  21: '非法赋值被忽略，温度仍是 20。',
+                  5: '构造器直接复用 `setCelsius` 的校验逻辑，不用把同一段 `if` 抄两遍。',
+                  9: '自然界温度不可能低于绝对零度 `-273.15℃`，在入口统一挡掉脏数据。',
+                  22: '传入 `-300.0` 被拦截，对象内部依然保持合法的 `25.0℃`。',
                 },
-                takeaway: '**一般规则**：setter 不只是赋值；它是对外修改状态的关卡，应该在这里拒绝非法值。',
+                takeaway: '**集中防守的优势**：不管外面有 10 个还是 100 个模块调 `setCelsius`，物理规则只需要在这 1 处写一遍。',
               },
             ],
           },
@@ -396,10 +412,30 @@ public class Main {
           type: 'quiz',
           content: {
             kind: 'choice',
-            question: '希望一个字段只能在当前类内部访问，应使用哪个修饰符？',
-            options: ['`public`', '`protected`', '默认（不写）', '`private`'],
-            answerIndex: 3,
-            explanation: 'private 仅当前类可见。默认是同包可见，protected 还允许不同包的子类访问，public 处处可见。',
+            question: '在 Java 类里，如果你写了一个字段 `int retryCount;`（前面什么访问修饰符都没写），谁能直接访问它？',
+            options: [
+              '只有当前类自己能访问（等同于 `private`）',
+              '同一个 `package` 里的所有类都能访问',
+              '任何地方都能访问（等同于 `public`）',
+              '只有子类能访问',
+            ],
+            answerIndex: 1,
+            explanation: '什么都不写叫**包级私有（package-private）**，同一个包下的邻居类全都能直接读写它！想要彻底藏在本类内部，必须显式写上 `private`。',
+          },
+        },
+        {
+          id: 'c3l2-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'order',
+            question: '请将 Java 的四种访问级别按**可见范围从小到大（最严格 → 最开放）**排列：',
+            lines: [
+              'private（仅当前类内部）',
+              '默认不写（同一个包内）',
+              'protected（同包 + 不同包的子类）',
+              'public（任何位置）',
+            ],
+            explanation: '记忆链条非常顺：**自己家 (`private`) → 同小区邻居 (默认包级) → 外地亲儿子 (`protected`) → 全社会公开 (`public`)**。',
           },
         },
         {
@@ -407,7 +443,7 @@ public class Main {
           type: 'coding',
           content: {
             exerciseId: 'c3l2-account',
-            task: '实现 `Account` 类：private 余额字段、构造器、只接受正数的 `deposit`、`getBalance`。读入初始余额和存款额，输出最终余额。',
+            task: '补全 `Account` 类：保持 `balance` 为 `private`，让 `deposit(long amount)` 只接受正数（`amount <= 0` 时忽略不改余额），输出操作后的余额。',
             io: `输入：两个整数（初始余额、存款额）
 输出：最终余额
 样例：输入 100 50 → 输出 150
@@ -423,7 +459,7 @@ public class Main {
         }
 
         void deposit(long amount) {
-            // 只接受正数
+            // 只在 amount > 0 时累加到 balance
         }
 
         long getBalance() {
@@ -439,13 +475,13 @@ public class Main {
     }
 }`,
             hints: [
-              '概念回顾：封装是把字段设为 private，并用方法维护合法状态。',
-              '解题方向：deposit 里先判断 amount > 0，再累加；否则直接返回。',
-              '关键 API：不需要额外 API。',
+              '概念回顾：封装的核心是在修改入口把非法参数挡在门外。',
+              '解题方向：在 `deposit` 里判断 `if (amount > 0) { balance += amount; }`（或 `if (amount <= 0) return;`）。',
+              '关键语法：基本条件判断与 `+=` 累加。',
             ],
             tests: [
               {
-                label: '正常存款',
+                label: '正常正数存款',
                 kind: 'normal',
                 stdin: '100 50\n',
                 expectedStdout: '150\n',
@@ -457,7 +493,7 @@ public class Main {
                 expectedStdout: '10\n',
               },
               {
-                label: '存负数被拒绝',
+                label: '存入负数被拒绝',
                 kind: 'tricky',
                 stdin: '100 -20\n',
                 expectedStdout: '100\n',
@@ -493,7 +529,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              '字段 private 阻止外部直接写余额；deposit 是唯一入口，正数才累加。这样“余额不会被负数减少”成为类的规则，而不是调用者的自觉。',
+              '`private` 堵死了外部直接篡改 `balance` 的后门，`deposit` 守住了正数校验规矩，使得“存款不会把钱越存越少”由类自己全权保障。',
           },
         },
         {
@@ -503,19 +539,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：字段 private、行为 public；对外只暴露必要操作，不暴露内部表示。',
+                text: '**默认最小可见原则**：字段默认一律写 `private`；辅助小方法也优先 `private`，只把真正对外承诺的服务标成 `public`。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：访问级别按“类 → 包 → 子类 → 全局”逐层放宽；默认级别不是 public。',
+                text: '**四档范围递进**：`private`（本类）< 默认不写（同包）< `protected`（同包 + 跨包子类）< `public`（全局）。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：setter / 构造器是状态入口，校验应放在这里，保证对象在任何时刻都满足不变量。',
+                text: '**封装重在守规矩**：在构造器和修改方法里拦截非法状态，别无脑开放毫无限制的裸 `setter`。',
               },
               {
                 kind: 'scenario',
-                text: '账户拒绝负数存款、温度拒绝低于绝对零度，都是把业务规则放进入口的例子。',
+                text: '无论是银行账户挡住负数存款，还是温度计挡住低于绝对零度的读数，本质都是把校验收拢到类的内部入口。',
               },
             ],
           },
@@ -526,19 +562,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'public long balance;',
-                why: '任何代码都能把余额改成负数，类无法维护自己的规则。',
-                right: 'private long balance; 通过 deposit / getBalance 受控访问。',
+                wrong: 'public class User {\n    public String password;\n    public int vipLevel;\n}',
+                why: '字段全裸奔，任何调用方都能随意乱改且无法加校验或未来替换存储格式。',
+                right: '字段设为 `private`，按业务动作提供受控方法与必要的 `getter`。',
               },
               {
-                wrong: 'public void setBalance(long value) {\n    this.balance = value;\n}',
-                why: '这只是把 public 字段换成了 public 方法，仍然没有校验，封装没有实际意义。',
-                right: '提供语义明确的方法（deposit / withdraw），在方法里校验。',
+                wrong: 'class Order {\n    long totalCents; // 以为不写就是 private\n}',
+                why: '漏写 `private` 变成了包级可见，同一个包下的其他类依然能直接改 `order.totalCents`。',
+                right: 'private long totalCents;',
               },
               {
-                wrong: '以为不写修饰符就是 private。',
-                why: '不写修饰符是包级可见（package-private），同包的其他类仍然能访问。',
-                right: '要隐藏就显式写 private。',
+                wrong: 'private List<String> tags = new ArrayList<>();\npublic List<String> getTags() { return tags; }',
+                why: '虽然字段是 `private`，但 `getter` 把内部可变集合的引用直接交出去了，外部调 `user.getTags().clear()` 照样能把你的内部列表掏空！',
+                right: '对外返回只读视图：`return Collections.unmodifiableList(tags);`',
               },
             ],
           },
@@ -549,38 +585,41 @@ public class Main {
       id: 'c3l3',
       chapter: 3,
       title: 'static、静态块与类加载顺序',
-      summary: 'static 成员属于类而不是对象；静态块在类初始化时执行一次，实例初始化在每次 new 时执行。',
+      summary: '不带 static 的归每个对象各自拥有；带 static 的归整个类（模具厂）全局共用一份。',
       steps: [
         {
           id: 'c3l3-s1',
           type: 'goal',
           content: {
-            text: '你能区分静态成员与实例成员，写出静态计数器，并解释类初始化与对象初始化的执行顺序。',
-            checklist: ['知道 static 字段只有一份', '知道静态方法没有 this', '能排出静态块 / 实例块 / 构造器的顺序'],
+            text: '一眼分清什么时候该加 `static`、什么时候绝不能加，明白为什么 `main` 方法里不能直接调非静态变量，并摸清类加载与 `new` 对象的执行先后顺序。',
+            checklist: [
+              '分清“全类共有一份（static）”与“每对象各有一份（实例成员）”',
+              '解释为什么 static 方法里不能出现 this、也不能直接读实例字段',
+              '排对“静态初始化（仅一次）→ 实例初始化（每次 new）”的顺序',
+            ],
           },
         },
         {
           id: 'c3l3-s2',
           type: 'concept',
           content: {
-            title: '属于类，还是属于对象',
+            title: '挂在模具厂墙上的总计数器：static',
             paragraphs: [
-              '`static` 字段属于类，所有实例共享同一份；实例字段属于对象，每个对象各有一份。',
-              '`static` 方法属于类，没有 `this`，不能直接访问实例字段；`Math.max` 这类工具方法就是静态方法。',
-              '**静态初始化块** `static { ... }` 在类第一次被初始化时执行一次；多个静态字段与静态块按源码顺序执行。',
-              '**实例初始化**：每次 `new` 时，先执行实例字段初始化与实例块，再执行构造器。',
-              '类初始化的触发包括：创建实例、访问静态字段、调用静态方法。静态状态是全局的，修改它要谨慎。',
+              '把 `Car` 类想成一家汽车模具厂：每 `new Car()` 造出一辆真车，每辆车都有自己的颜色、自己的里程数——这些属于具体某辆车的属性，叫**实例字段**。但如果你想统计“建厂以来一共造出了多少辆车”，或者定义一个大家都一样的常量 `MAX_SPEED = 120`，这个数字不归任何一辆车管，而是挂在模具厂大堂墙上**全厂唯独一份**——这就是 **`static`（静态成员）**！',
+              '访问 `static` 成员甚至不需要造任何一辆车，直接拿类名就能调（比如 `Math.max(3, 5)`、`Integer.parseInt("10")`、`Car.totalCount`）。',
+              '这也顺带解开了新手最常遇到的编译报错——*“Non-static field cannot be referenced from a static context”*：因为 `static` 方法（包括程序的入口 `public static void main`！）是在“模具厂层面”干活，此时可能一辆车都还没造出来，或者停着一万多辆车。你突然写一句“把颜色改成红色”，JVM 根本不知道你说的是哪辆车（**静态方法里没有 `this`！**）。想操作某辆具体的车，必须先 `Car myCar = new Car();` 再写 `myCar.color`！',
+              '最后记住初始化的时机口诀：**带 `static` 的静态字段和 `static { ... }` 静态代码块，只在类第一次被 JVM 加载时跑唯一一次**；而不带 `static` 的实例字段、实例块和构造器，则是**每 `new` 一个对象就跑一遍**。',
             ],
             table: {
-              headers: ['成员', '归属', '每个对象一份？', '能否使用 this'],
+              headers: ['成员种类', '归谁所有', '内存里有几份', '里面能不能用 this', '标准调用姿势'],
               rows: [
-                ['实例字段', '对象', '是', '可以'],
-                ['静态字段', '类', '否（全类共享）', '不能'],
-                ['实例方法', '对象', '方法代码共享，但绑定对象', '可以'],
-                ['静态方法', '类', '否', '不能'],
+                ['实例字段（无 static）', '具体某个对象', 'new 几个对象就有几份', '能', '`account.balance`'],
+                ['静态字段（`static`）', '整个类', '全 JVM 仅此一份', '不能', '`ClassName.COUNT`（推荐用类名！）'],
+                ['实例方法（无 static）', '具体某个对象', '绑定在具体对象上调', '能', '`account.deposit(100)`'],
+                ['静态方法（`static`）', '整个类', '不绑定任何对象', '不能', '`Math.abs(-5)`'],
               ],
             },
-            note: '静态块适合初始化类级别的常量或资源；不要用它做依赖对象状态的事情。',
+            note: '声明常量时总是把 `public static final` 三个词连在一起写（比如 `public static final int DEFAULT_PORT = 8080;`）：`final` 保证改不了，`static` 保证全内存只存一份而不是每个对象傻傻复印一份。',
           },
         },
         {
@@ -589,74 +628,69 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：静态 ID 生成器',
-                code: `public class IdGenerator {
-    private static int nextId = 1;
+                name: '场景 1：全厂共用静态自增发号器 vs 每张工单自己的编号',
+                code: `public class Ticket {
+    private static int nextSeq = 1001;
+    private final int id;
 
-    static {
-        System.out.println("类已加载");
+    public Ticket() {
+        this.id = nextSeq++;
     }
 
-    static int next() {
-        return nextId++;
+    public int getId() {
+        return id;
     }
 
     public static void main(String[] args) {
-        System.out.println(next());
-        System.out.println(next());
+        Ticket t1 = new Ticket();
+        Ticket t2 = new Ticket();
+        System.out.println(t1.getId() + ", " + t2.getId() + ", next=" + Ticket.nextSeq);
     }
 }`,
-                output: '类已加载\n1\n2',
+                output: '1001, 1002, next=1003',
                 lineNotes: {
-                  2: '静态字段属于类，只有一份，所有调用共享。',
-                  5: '静态块在类初始化时执行一次。',
-                  8: '静态方法没有 this，只能访问静态成员。',
-                  9: '先返回当前值，再自增。',
-                  13: '第一次调用拿到 1。',
-                  14: '第二次拿到 2；状态在两次调用之间保留。',
+                  2: '`static int nextSeq` 挂在 `Ticket` 类上，全程序共享这一个发号计数器。',
+                  3: '不带 `static` 的 `id` 属于每张具体的工单，一旦发号就用 `final` 定死。',
+                  6: '每次 `new Ticket()` 时，从共享的 `nextSeq` 领走当前号填给自己，同时把总号牌 `+1`。',
+                  16: '两张工单分别拿到了 `1001` 和 `1002`，类上的总发号器已经推进到了 `1003`。',
                 },
-                takeaway: '**一般规则**：需要全类共享的计数或配置用 static；静态方法只依赖参数与静态状态。',
+                takeaway: '**黄金搭档**：类级共享计数器用 `static`，领到号以后存到具体对象身上用非 `static` 实例字段。',
               },
               {
-                name: '场景 2：初始化顺序',
+                name: '场景 2：亲眼验证“静态只跑一次，实例逢 new 必跑”',
                 code: `public class InitOrder {
-    static int staticValue = print("static field");
-
-    int instanceValue = print("instance field");
+    static int s = log("1. 静态字段");
+    int i = log("3. 实例字段");
 
     static {
-        print("static block");
-    }
-
-    {
-        print("instance block");
+        log("2. static 静态块");
     }
 
     InitOrder() {
-        print("constructor");
+        log("4. 构造器");
     }
 
-    static int print(String label) {
-        System.out.println(label);
+    static int log(String step) {
+        System.out.println(step);
         return 0;
     }
 
     public static void main(String[] args) {
-        print("main before new");
+        System.out.println("--- 准备第一次 new ---");
+        new InitOrder();
+        System.out.println("--- 准备第二次 new ---");
         new InitOrder();
     }
 }`,
-                output: 'static field\nstatic block\nmain before new\ninstance field\ninstance block\nconstructor',
+                output: '1. 静态字段\n2. static 静态块\n--- 准备第一次 new ---\n3. 实例字段\n4. 构造器\n--- 准备第二次 new ---\n3. 实例字段\n4. 构造器',
                 lineNotes: {
-                  2: '静态字段初始化最先执行，并且按源码顺序。',
-                  6: '静态块紧跟在静态字段之后执行。',
-                  10: '实例块不会在类加载时执行，只在 new 时执行。',
-                  14: '构造器最后执行。',
-                  23: 'main 是静态方法，但它在类初始化完成后才被调用。',
-                  24: '先打印，再创建对象。',
-                  25: 'new 触发实例字段 → 实例块 → 构造器。',
+                  2: 'JVM 启动准备进 `main` 之前，必须先把 `InitOrder` 类初始化好：按从上到下顺序先跑静态字段。',
+                  5: '紧接着跑 `static {}` 静态块——注意整场运行里 1 和 2 **只会在最开头出现这一次**！',
+                  19: '类初始化完毕，这才真正开始执行 `main` 的第一句打印。',
+                  20: '第一次 `new`：跑一遍实例字段（3）→ 构造器（4）。',
+                  22: '第二次 `new`：静态部分绝不重跑，只再跑一遍实例字段（3）→ 构造器（4）。',
                 },
-                takeaway: '**一般规则**：类初始化只做一次（静态字段与静态块）；每次 new 都重新执行实例字段、实例块、构造器。',
+                takeaway: '**执行顺序口诀**：先静后动；静在类加载时按源码顺序只走一回，动在每次 `new` 时先字段后构造器。',
               },
             ],
           },
@@ -666,9 +700,20 @@ public class Main {
           type: 'quiz',
           content: {
             kind: 'judge',
-            statement: '静态方法可以直接访问同一个类的实例字段。',
+            statement: '在 `public static void main(String[] args)` 方法里，可以直接读写同一个类里定义的非静态字段 `int score = 100;`。',
             answer: false,
-            explanation: '静态方法没有 this，不知道要访问哪一个对象的实例字段。必须先获得对象引用，再通过引用访问。',
+            explanation: '`main` 是 `static` 静态方法，执行 `main` 时还没有绑定任何实例对象（没有 `this`），编译器不知道你要读哪个对象的 `score`；必须先 `Main obj = new Main();` 再访问 `obj.score`。',
+          },
+        },
+        {
+          id: 'c3l3-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'fill',
+            question: '如果一个类里有 `static { System.out.print("A"); }`，构造器里有 `System.out.print("B");`，连续 `new` 这个类的对象 **2 次**，控制台一共会打印出什么字符串？',
+            answers: ['ABB'],
+            placeholder: '写出连续输出的字母',
+            explanation: '类加载时 `static` 静态块只执行 1 次打印 `A`；随后两次 `new` 各执行 1 次构造器打印两次 `B`，合起来就是 `ABB`！',
           },
         },
         {
@@ -676,7 +721,7 @@ public class Main {
           type: 'coding',
           content: {
             exerciseId: 'c3l3-count',
-            task: '实现 `Item` 类：静态字段 `count`，构造器每创建一个对象就让 count 加 1。读入 n，创建 n 个 Item，输出 count。',
+            task: '补全 `Item` 类的构造器，让静态字段 `count` 准确统计总共 `new` 出了多少个 `Item` 对象。',
             io: `输入：一个非负整数 n
 输出：创建的 Item 数量
 样例：输入 3 → 输出 3
@@ -688,7 +733,7 @@ public class Main {
         static int count = 0;
 
         Item() {
-            // 每创建一个对象，count 加 1
+            // 每创建一个对象，让全类共享的 count 加 1
         }
     }
 
@@ -702,9 +747,9 @@ public class Main {
     }
 }`,
             hints: [
-              '概念回顾：static 字段属于类，所有实例共享同一份。',
-              '解题方向：构造器里写 `count++`；主方法只负责创建 n 个对象。',
-              '关键 API：`Item.count` 直接用类名访问。',
+              '概念回顾：`static int count` 归 `Item` 类所有，每次调用构造器操作的都是同一份计数器。',
+              '解题方向：在 `Item()` 构造器中写 `count++;`。',
+              '关键语法：直接用类名 `Item.count` 读取最终统计结果。',
             ],
             tests: [
               {
@@ -747,7 +792,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              'count 是 static 字段，所有 Item 对象共享同一份。构造器每执行一次就加 1，所以创建 n 个对象后 count 等于 n。若把 count 写成实例字段，每个对象各有一份，结果永远是 1。',
+              '`count` 带了 `static`，所有 `Item` 实例共用这一份变量；每 `new Item()` 一次构造器就给它加 1。如果漏掉 `static`，每个对象自己的 `count` 都只会从 0 变成 1。',
           },
         },
         {
@@ -757,19 +802,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：需要全类共享的状态用 static；每个对象独立的状态用实例字段。',
+                text: '**判断加不加 static 的唯一标准**：问自己“这份数据/这个方法需要知道当前是哪一个具体对象吗？”不需要（纯工具函数、全局常量、总计数）才加 `static`；需要就绝不能加。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：静态方法没有 this，不能直接访问实例成员；工具方法适合 static。',
+                text: '**调用规范**：访问静态成员永远用 **`类名.成员`**（如 `Ticket.nextSeq`），别拿实例变量 `t1.nextSeq` 去调，免得误导别人以为它是实例独有属性。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：静态字段与静态块按源码顺序执行一次；实例字段、实例块、构造器每次 new 都执行。',
+                text: '**谨慎对待可变 static 状态**：静态变量全进程共享，在多线程 Web 服务里乱放可变的 `static List/Map` 极易引发线程安全事故和内存泄漏。',
               },
               {
                 kind: 'scenario',
-                text: 'ID 生成器展示共享计数；初始化顺序示例展示类初始化与对象初始化的分界。',
+                text: '工单发号器用 `static` 维护总流水号、用实例字段保存每张单自己的号；`InitOrder` 验证了静态块只跑一次而构造器随 `new` 反复执行。',
               },
             ],
           },
@@ -780,19 +825,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'static int count = 0;\nint id = count++;',
-                why: '把共享计数写进实例字段后，每个对象各有一份，无法统计总数。',
-                right: '统计对象数量用 static 字段，并在构造器里自增。',
+                wrong: 'class Counter {\n    int count = 0; // 忘了写 static\n    Counter() { count++; }\n}',
+                why: '不带 `static` 时每个对象各玩各的 `count`，不管你 `new` 一百个还是一千个，每个对象里的 `count` 永远都是 `1`。',
+                right: 'static int count = 0;',
               },
               {
-                wrong: 'static void printBalance() {\n    System.out.println(balance);\n}',
-                why: '静态方法没有 this，balance 是实例字段，编译错误。',
-                right: '把方法改为实例方法，或把对象作为参数传入。',
+                wrong: 'public class App {\n    String title = "首页";\n    public static void main(String[] args) {\n        System.out.println(title); // 编译报错！\n    }\n}',
+                why: '`main` 是静态方法，还没 `new App()` 之前内存里根本没有 `title` 这份实例字段。',
+                right: '要么改成 `static String title`，要么在 `main` 里先 `new App().title`。',
               },
               {
-                wrong: 'static { config = loadFromDatabase(); }',
-                why: '静态块在类初始化时执行，失败会影响整个类；它也不该依赖对象状态。',
-                right: '静态块只做轻量、确定性的初始化；运行时配置放到显式方法里。',
+                wrong: 'final int TAX_RATE = 13; // 每个订单对象都存一份一模一样的常量',
+                why: '只写了 `final` 没写 `static`，每 `new` 一万个订单就在堆里白白存一万份 `13`。',
+                right: 'public static final int TAX_RATE = 13;',
               },
             ],
           },
@@ -803,38 +848,39 @@ public class Main {
       id: 'c3l4',
       chapter: 3,
       title: '包与 import：类的组织方式',
-      summary: 'package 是命名空间与目录结构，import 只引入简单名；java.lang 自动可用，同包类不需要 import。',
+      summary: 'package 给类分文件夹防撞名，import 让你少敲长串包名前缀；同包邻居和 java.lang 不用导就能直接见。',
       steps: [
         {
           id: 'c3l4-s1',
           type: 'goal',
           content: {
-            text: '你能解释 package 与目录的关系、import 的三种形式，并把相关类放进合适的包中。',
-            checklist: ['知道 package 声明必须在文件第一行', '区分单类型 import 与按需 import', '知道 java.lang 不需要 import'],
+            text: '搞清真实工程里 `package` 与文件夹路径是怎么一一对应的，掌握 `import` 的省字规则与撞名处理，为后面看懂 Maven / Spring 工程目录打好底子。',
+            checklist: [
+              '记住顺序铁律：package 在第一行 → 接着写 import → 最后写 class',
+              '知道 java.lang（String/System/Math）和同包下的类不需要 import',
+              '遇到两个包里有同名类（比如两种 Date）知道怎么用全限定名化解',
+            ],
           },
         },
         {
           id: 'c3l4-s2',
           type: 'concept',
           content: {
-            title: '命名空间与可见性',
+            title: '把几百个类分门别类装进文件夹',
             paragraphs: [
-              '`package com.example.shop;` 声明当前类所属的包；包名通常与目录结构对应，例如文件位于 `com/example/shop/Cart.java`。',
-              '`import java.util.ArrayList;` 引入一个类的简单名；`import java.util.*;` 按需引入该包中的类型（不递归子包）。',
-              '同一个包内的类互相访问不需要 import；`java.lang` 包（String、Math、System 等）自动导入。',
-              '不写 package 的类属于默认包。默认包不能从有包名的类中导入，正式项目应避免使用。',
-              '包还决定默认访问级别的范围：同一个包内可见，包外不可见。',
-              '与 Go 的 package、Python 的 module 类似，Java 的包也是命名空间；但 Java 的目录结构与包名强绑定。',
+              '写小练习时所有代码塞一个 `Main.java` 没问题，但真实项目动辄几百个类，财务模块有个 `Order`，物流模块也有个 `Order`，放一起马上撞名。Java 用 **`package`（包）** 来分房间：通常用公司域名倒过来开头，比如 `package com.example.shop;`，并且规定**源码文件夹层级必须和包名严格对应**——也就是文件得放在 `com/example/shop/Order.java`。',
+              '分完房间后，这个类真正的全名叫**全限定类名（Fully Qualified Name）**：`com.example.shop.Order`。每次用别的包里的 `java.util.ArrayList` 都敲全名太累手了，所以在文件开头写一句 **`import java.util.ArrayList;`**，相当于告诉编译器：“下面我简称 `ArrayList` 的时候，指的就是 `java.util` 家的那个！”',
+              '有两拨熟人**完全不用写 `import`** 就能直接喊简称：① 和你在**同一个 `package`** 里的邻居类；② **`java.lang` 包**里的核心基础类（比如每天都在用的 `String`、`System`、`Integer`、`Math`、`Thread`、`Exception`）。',
             ],
             table: {
-              headers: ['语言', '组织单位', '导入方式', '可见性默认'],
+              headers: ['语言', '代码分包与目录关系', '跨包引用怎么写', '不写可见性修饰符时谁能用'],
               rows: [
-                ['Java', 'package + class', '`import`', '包级（默认修饰符）'],
-                ['Go', 'package', '同一包直接引用；跨包用导入路径', '首字母大小写决定导出'],
-                ['Python', 'module / package', '`import` / `from ... import`', '下划线约定，非强制'],
+                ['Java (JDK 1.8)', '`package a.b.c;` 必须对应目录 `a/b/c/`', '`import a.b.c.User;`（导入到具体类）', '同一个包（`a.b.c`）内可见，子包 `a.b.c.sub` 也算外人！'],
+                ['Go', '同目录下同属一个 `package`', '`import "example.com/a/b/c"`（导入到包，用 `c.User`）', '小写字母开头即包内可见'],
+                ['Python', '每个 `.py` 文件是一个模块，目录是包', '`from a.b.c import User`', '默认全公开，靠 `_` 命名约定内部私有'],
               ],
             },
-            note: '执行服务拒绝带 package 的代码；练习题只写默认包。包的组织方式在真实项目中才启用。',
+            note: '特别注意一个细节：`import java.util.*;` 里的星号 `*` **只导入 `java.util` 当前这一层目录的类，不会递归导入子包 `java.util.concurrent.*`**；而且 `*` 只在编译期帮编译器查名字，并不会让编译出来的 `.class` 变大或变慢。不过团队规范更推荐逐个写出具体 `import`，一眼看清依赖了谁。',
           },
         },
         {
@@ -843,30 +889,28 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：import 集合类型',
-                code: `import java.util.ArrayList;
-import java.util.List;
+                name: '场景 1：两个包里的类撞名了怎么办？（全限定名出场）',
+                code: `import java.util.Date;
 
-public class ImportDemo {
+public class NameClashDemo {
     public static void main(String[] args) {
-        List<String> names = new ArrayList<>();
-        names.add("Ada");
-        names.add("Bob");
-        System.out.println(names);
+        Date utilDate = new Date(0L);
+        java.sql.Date sqlDate = new java.sql.Date(0L);
+        System.out.println(utilDate.getClass().getName());
+        System.out.println(sqlDate.toString());
     }
 }`,
-                output: '[Ada, Bob]',
+                output: 'java.util.Date\n1970-01-01',
                 lineNotes: {
-                  1: '引入 ArrayList 的简单名；不写 import 就必须写全限定名。',
-                  2: 'List 是接口，ArrayList 是它的一个实现。',
-                  4: 'String 和 System 来自 java.lang，不需要 import。',
-                  6: '声明接口类型、创建实现类对象，是常见的集合写法。',
-                  9: 'println 调用 ArrayList 的 toString，输出方括号形式。',
+                  1: '已经把简称 `Date` 的名额分配给了 `java.util.Date`；此时不能再写 `import java.sql.Date;`，否则编译器不知道 `Date` 指谁。',
+                  5: '直接写 `Date` 用的是刚才 `import` 的 `java.util.Date`。',
+                  6: '另一个撞名的类直接写出完整门牌号 `java.sql.Date`，井水不犯河水。',
+                  7: '`getClass().getName()` 打印出来的正是带包名的全限定类名。',
                 },
-                takeaway: '**一般规则**：import 只影响你写类型名的方式；同一个简单名冲突时，用全限定名或只 import 一个。',
+                takeaway: '**import 的本质**：它只是编译期的“起外号偷懒工具”，绝不是 C 语言 `#include` 那样把别人的代码拷进来。',
               },
               {
-                name: '场景 2：package 与同包类',
+                name: '场景 2：带 package 声明的同包协作（可直接点击运行！）',
                 code: `package com.example.shop;
 
 import java.util.ArrayList;
@@ -887,20 +931,18 @@ class Cart {
 public class ShopApp {
     public static void main(String[] args) {
         Cart cart = new Cart();
-        cart.add("书");
-        cart.add("笔");
+        cart.add("JDK 1.8 指南");
+        cart.add("机械键盘");
         System.out.println(cart.items());
     }
 }`,
-                output: '[书, 笔]',
+                output: '[JDK 1.8 指南, 机械键盘]',
                 lineNotes: {
-                  1: '包声明必须是文件第一条非注释语句；文件应位于 com/example/shop 目录。',
-                  3: '只 import 用到的类型，不用导入同包的 Cart。',
-                  6: 'Cart 是包级类，没有 public；同包的 ShopApp 仍能使用它。',
-                  18: '一个文件只能有一个 public 类，文件名必须是 ShopApp.java。',
-                  20: '同包类直接按简单名使用。',
+                  1: '`package` 声明必须坐头把交椅（第一条非注释语句）。',
+                  6: '`Cart` 没加 `public`（包级可见），只供 `com.example.shop` 包内部自己人用，不对外暴露。',
+                  20: '`ShopApp` 和 `Cart` 同属 `com.example.shop` 包，不用写任何 `import` 就能直接 `new Cart()`！',
                 },
-                takeaway: '**一般规则**：包名对应目录；同包类无需 import；一个文件最多一个 public 类，文件名与它一致。',
+                takeaway: '**工程封装技巧**：一个模块对外只暴露一两个 `public` 门面类，内部辅助类连 `public` 都不加，跨包外部想乱调都调不到。',
               },
             ],
           },
@@ -910,10 +952,29 @@ public class ShopApp {
           type: 'quiz',
           content: {
             kind: 'choice',
-            question: '在默认包（没有 package 声明）的类里使用 `ArrayList`，至少需要做什么？',
-            options: ['什么都不用做', '`import java.util.ArrayList;`', '`package java.util;`', '把类改名为 ArrayList'],
+            question: '假设类 `A` 在包 `com.app` 下，类 `B` 在子包 `com.app.service` 下。在 Java 看来，`A` 和 `B` 算“同一个包”吗？',
+            options: [
+              '算，`com.app.service` 属于 `com.app` 大家庭，能直接访问 `A` 的默认包级成员',
+              '不算！Java 的包在权限上是完全平级的两个独立命名空间，`B` 访问 `A` 不仅要 `import`，还看不到 `A` 的包级私有成员',
+              '只有加上 `import com.app.*;` 后才算同一个包',
+              '取决于是否在同一个 jar 包里',
+            ],
             answerIndex: 1,
-            explanation: 'ArrayList 不在 java.lang 中，必须 import（或用全限定名 java.util.ArrayList）。package 声明的是当前类所在的包，不是在导入别人的包。',
+            explanation: '极易踩坑的冷知识！文件夹虽然是父子目录，但在 Java 语言规范里，`com.app` 和 `com.app.service` 是**两个完全独立的包**，没有任何特权继承关系！',
+          },
+        },
+        {
+          id: 'c3l4-quiz2',
+          type: 'quiz',
+          content: {
+            kind: 'order',
+            question: '一个标准 `.java` 源文件中同时包含类定义、导包和包声明时，语法规定的唯一合法上下顺序是：',
+            lines: [
+              'package com.example.demo;',
+              'import java.util.List;',
+              'public class DemoService { ... }',
+            ],
+            explanation: '口诀：**先报自己住哪（`package`），再请外援进门（`import`），最后写自家主体（`class`）**，顺序颠倒 `javac` 直接报错。',
           },
         },
         {
@@ -921,8 +982,8 @@ public class ShopApp {
           type: 'coding',
           content: {
             exerciseId: 'c3l4-list',
-            task: '读入 n 和 n 个单词，用 ArrayList 按输入顺序保存，输出列表的 toString 形式。',
-            io: `输入：第一行 n，随后在同一行给出 n 个单词（空白分隔）
+            task: '读入整数 `n` 和随后的 `n` 个单词，使用 `java.util.ArrayList` 按输入顺序保存并直接打印列表。',
+            io: `输入：先给一个整数 n，随后给出 n 个空白分隔的单词
 输出：形如 [a, b, c]
 样例：输入 "3 book pen cup" → 输出 [book, pen, cup]
 约束：n ≥ 0；保留重复单词与输入顺序。`,
@@ -935,14 +996,14 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
         List<String> words = new ArrayList<>();
-        // 读入 n 个单词并加入列表
+        // 循环读入 n 个单词加入 words
         System.out.println(words);
     }
 }`,
             hints: [
-              '概念回顾：ArrayList 是 List 的常用实现，add 追加到末尾。',
-              '解题方向：循环 n 次，用 `scanner.next()` 读取每个单词并 add。',
-              '关键 API：`List.add`；`ArrayList.toString` 自带方括号格式。',
+              '概念回顾：`List` 和 `ArrayList` 都在 `java.util` 包下，顶部已为你 `import` 好。',
+              '解题方向：循环 `n` 次，每次用 `scanner.next()` 读入一个按空白切分的单词并 `words.add(...)`。',
+              '关键 API：`words.add(scanner.next())`；`ArrayList` 自带的 `toString()` 就是 `[a, b, c]` 格式！',
             ],
             tests: [
               {
@@ -952,19 +1013,19 @@ public class Main {
                 expectedStdout: '[book, pen, cup]\n',
               },
               {
-                label: '一个单词',
+                label: '单个单词',
                 kind: 'edge',
                 stdin: '1 solo\n',
                 expectedStdout: '[solo]\n',
               },
               {
-                label: '空列表',
+                label: '0 个单词（空列表）',
                 kind: 'edge',
                 stdin: '0\n',
                 expectedStdout: '[]\n',
               },
               {
-                label: '重复单词保留',
+                label: '保留重复单词',
                 kind: 'tricky',
                 stdin: '2 dup dup\n',
                 expectedStdout: '[dup, dup]\n',
@@ -986,7 +1047,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              'ArrayList 保留插入顺序并允许重复，所以直接按输入顺序 add 即可。`toString` 已经生成 `[a, b]` 形式，不需要手动拼方括号。',
+              '`scanner.next()` 每次跳过空白读取一个完整单词，`ArrayList.add` 按顺序追加，`System.out.println(words)` 自动调 `ArrayList.toString()` 输出标准方括号列表。',
           },
         },
         {
@@ -996,19 +1057,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：package 声明命名空间并要求目录对应；一个文件最多一个 public 类，文件名与 public 类一致。',
+                text: '**源文件铁三角顺序**：顶头 `package`（至多一句）→ 中间 `import`（零或多句）→ 下方类型声明（至多一个与文件同名的 `public` 类）。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：import 引入类型简单名；java.lang 自动导入，同包类无需 import。',
+                text: '**两类免 import 特权**：`java.lang.*` 核心类与当前同一个 `package` 下的类可直接使用简称；父包与子包之间也算不同包，没有免导特权。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：默认访问级别是同包可见；包结构会影响谁能访问哪些类。',
+                text: '**撞名与导包好习惯**：避免同时写多个 `import xxx.*;` 引发类名冲突；一旦撞名，其中一个用全限定名即可破局。',
               },
               {
                 kind: 'scenario',
-                text: '集合导入展示单类型 import；ShopApp / Cart 展示包内协作与 public 类规则。',
+                text: '两种 `Date` 并存展示了全限定名消歧义；`com.example.shop` 展示了同包类免导入协作与包级封装。',
               },
             ],
           },
@@ -1019,19 +1080,19 @@ public class Main {
           content: {
             items: [
               {
-                wrong: 'import java.util.ArrayList;\npackage com.example;',
-                why: 'package 声明必须在文件最前面（注释除外），import 不能在它之前。',
-                right: '先写 package，再写 import。',
+                wrong: 'import java.util.List;\npackage com.example.demo;',
+                why: '把 `import` 写在了 `package` 前面，违反源文件语法顺序，编译直接失败。',
+                right: 'package com.example.demo;\n\nimport java.util.List;',
               },
               {
-                wrong: 'import java.util.*;\nimport java.sql.*;',
-                why: '两个按需导入都包含 Date 等简单名时会产生歧义，编译器会报错。',
-                right: '只 import 真正使用的具体类型，或使用全限定名。',
+                wrong: 'import java.util.*;\nimport java.sql.*;\nDate now; // 编译报错：对 Date 的引用不明确！',
+                why: '`java.util` 和 `java.sql` 底下都有 `Date`，两边都用 `*` 通配导入后编译器无法替你做主。',
+                right: '只精确导入你真正需要的那一个，比如 `import java.util.Date;`。',
               },
               {
-                wrong: '把工具类放在默认包，供有包名的业务类 import。',
-                why: '有包名的类无法导入默认包中的类型。',
-                right: '工具类也声明包名，放进项目统一的包结构中。',
+                wrong: '以为 `import java.util.*;` 已经把 `java.util.concurrent.Callable` 也导进来了。',
+                why: '通配符 `*` 只管当前包这一层，**绝不递归子包**。',
+                right: '子包里的类需要单独写 `import java.util.concurrent.Callable;`。',
               },
             ],
           },

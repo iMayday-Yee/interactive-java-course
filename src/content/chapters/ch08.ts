@@ -4,45 +4,45 @@ export const chapter08: Chapter = {
   id: 'chapter-8',
   number: 8,
   title: '泛型',
-  subtitle: '泛型把类型检查提前到编译期；类型擦除决定了它的边界，通配符决定了谁能读、谁能写。',
+  subtitle: '给容器贴上编译期类型安检条：搞懂类型擦除的来龙去脉，用通配符与 PECS 口诀管好谁能读、谁能写。',
   lessons: [
     {
       id: 'c8l1',
       chapter: 8,
       title: '泛型类与泛型方法',
-      summary: '泛型用类型参数替代具体类型；编译期检查，避免强转。泛型参数只能是引用类型。',
+      summary: '泛型把类型检查提前到编译期，省掉手写强转与运行时崩溃风险；类型实参只能是引用类型。',
       steps: [
         {
           id: 'c8l1-s1',
           type: 'goal',
           content: {
-            text: '你能定义泛型类与泛型方法，理解类型参数的作用域与推断，并写出带边界的泛型方法。',
-            checklist: ['会写 `Box<T>`', '会写 `<T> T method(...)`', '知道 `<T extends Number>` 的含义'],
+            text: '你能定义泛型类与泛型方法，理解类型参数的作用域与自动推断，并写出带类型上界的泛型方法。',
+            checklist: ['会写泛型类 `Box<T>`', '会写泛型方法 `<T> T first(...)`', '知道上界 `<T extends Number>` 的作用'],
           },
         },
         {
           id: 'c8l1-s2',
           type: 'concept',
           content: {
-            title: '把类型也参数化',
+            title: '给容器和算法贴上编译期“安检条”',
             paragraphs: [
-              '泛型让容器或算法在定义时不绑定具体类型，使用时再指定；编译器据此做类型检查。',
-              '`class Box<T>` 中的 T 是类型参数；`Box<String>` 与 `Box<Integer>` 共享同一份类代码，但编译期类型不同。',
-              '泛型方法在返回类型前声明类型参数：`static <T> T first(List<T> items)`；调用时通常能自动推断 T。',
-              '边界 `T extends Number` 限制 T 必须是 Number 或其子类，方法内可以调用 Number 的方法。',
-              '泛型参数只能是引用类型：`Box<int>` 非法，必须写 `Box<Integer>`；自动装箱会补上转换。',
-              'Go 1.18+ 用类型参数实现泛型；Python 是动态类型，主要靠运行时与类型标注。三者的检查时机不同。',
+              '在 Java 5 引入泛型之前，`ArrayList` 就像一个没贴标签的大纸箱，里面统一按 `Object` 存取——你刚塞完 `"java"` 又顺手塞进一个 `42`，编译器一声不吭；等后面取出来强转 `(String) list.get(1)` 时，程序才当场在运行时炸出 `ClassCastException`。**泛型（Generics）**就是给容器或算法贴上一张编译期“安检条”（比如 `List<String>`）：塞错类型直接编译报错，取出来也不用再手写强转。',
+              '`class Box<T>` 里的 `T` 叫**类型参数（Type Parameter）**，相当于先给具体类型占个位；实际使用时写成 `Box<String>` 或 `Box<Integer>` 叫**参数化类型（Parameterized Type）**。类代码只写一份，编译期却能按不同类型严格把关。',
+              '普通类里的单个方法也可以独立使用泛型，叫**泛型方法（Generic Method）**，语法是把 `<T>` 放在返回类型前面：`static <T> T first(List<T> items)`。调用时通常不用手动标出类型，编译器看一眼你传的实参就能自动完成**类型推断（Type Inference）**。',
+              '如果方法里不光要搬运 `T`，还要调用它身上的方法（比如比大小或转成 `double`），就得给 `T` 划定**类型上界（Upper Bound）**：例如 `<T extends Number>` 表示传入的类型必须是 `Number` 或其子类，这样方法内部就能名正言顺地调用 `doubleValue()`。',
+              '注意 Java 泛型的类型实参**只能是引用类型**：写 `Box<int>` 会直接编译失败，必须用包装类 `Box<Integer>`，存取 `int` 时由自动装箱与自动拆箱帮你衔接。',
+              '对比你熟悉的语言：Go 1.18+ 的 `[T any]` 同样在编译期检查类型参数；Python 的 `list[str]` 类型标注默认只给静态检查工具看，运行时并不会阻止你往列表里混塞其他类型。',
             ],
             table: {
-              headers: ['写法', '含义', '示例'],
+              headers: ['写法', '标准术语与含义', '示例'],
               rows: [
-                ['`Box<T>`', '泛型类', '`Box<String>`'],
-                ['`<T> T first(...)`', '泛型方法', '`first(List.of("a"))`'],
-                ['`<T extends Number>`', '上界', 'T 可调用 doubleValue'],
-                ['`List<T>`', '容器使用类型参数', '编译期阻止放错类型'],
+                ['`Box<T>`', '泛型类（类型参数挂在类上）', '`Box<String>`'],
+                ['`<T> T first(...)`', '泛型方法（`<T>` 写在返回类型前）', '`first(Arrays.asList("a"))`'],
+                ['`<T extends Number>`', '类型上界（限定可调用的方法）', '方法内可调 `doubleValue()`'],
+                ['`List<String>`', '参数化类型（绑定具体类型实参）', '编译期拦住非 `String` 元素'],
               ],
             },
-            note: '泛型的好处不是“代码更短”，而是“错误更早暴露”：放错类型会在编译期失败，而不是运行时强转崩溃。',
+            note: '泛型的核心价值不是“少敲几个强转字符”，而是把运行时才会引爆的类型错误提前拦在编译期。',
           },
         },
         {
@@ -78,19 +78,20 @@ public class BoxDemo {
 }`,
                 output: 'java\n43',
                 lineNotes: {
-                  1: 'T 是类型参数，在使用时由具体类型替换。',
-                  2: '字段类型是 T，不写死 String 或 Integer。',
-                  8: 'get 返回 T；对 Box<String> 来说返回 String。',
-                  19: '创建 Box<String>，编译器知道 get 返回 String。',
-                  20: '创建 Box<Integer>，get 返回 Integer。',
-                  21: 'String 直接输出。',
-                  22: 'Integer 自动拆箱后加 1。',
+                  1: 'T 是类型参数，定义类时先占位，实例化时再绑定具体类型。',
+                  2: '字段类型写成 T，不用为 String 和 Integer 各抄一遍类。',
+                  8: 'get() 返回 T；对 Box<String> 来说编译器直接认出返回值是 String，无需强转。',
+                  19: '右侧 new Box<> 使用菱形语法 <>（JDK 1.7+），自动沿用左侧声明的 String。',
+                  20: '42 自动装箱为 Integer 存入 Box<Integer>。',
+                  21: '取出来就是 String，直接打印。',
+                  22: '取出的 Integer 自动拆箱成 int 后参与 + 1 运算。',
                 },
-                takeaway: '**一般规则**：泛型类只写一份代码，类型参数在使用处绑定；取出元素不需要强转。',
+                takeaway: '泛型类一套代码就能服务多种引用类型；配合菱形语法 `<>` 声明简洁，取元素既不用手写强转也不怕转错。',
               },
               {
-                name: '场景 2：泛型方法与上界',
-                code: `import java.util.List;
+                name: '场景 2：泛型方法与类型上界',
+                code: `import java.util.Arrays;
+import java.util.List;
 
 public class GenericMethod {
     static <T> T first(List<T> items) {
@@ -102,22 +103,22 @@ public class GenericMethod {
     }
 
     public static void main(String[] args) {
-        System.out.println(first(List.of("a", "b")));
+        System.out.println(first(Arrays.asList("a", "b")));
         System.out.println(max(3, 7));
         System.out.println(max("apple", "banana"));
     }
 }`,
                 output: 'a\n7\nbanana',
                 lineNotes: {
-                  4: '类型参数 T 只属于这个方法；参数与返回值使用同一个 T。',
-                  5: '取出第一个元素，类型是 T。',
-                  8: '上界 Comparable<T> 保证 a 有 compareTo 方法。',
-                  9: '按 compareTo 结果返回较大者。',
-                  13: '编译器从 List<String> 推断 T = String。',
-                  14: '从两个 int 推断 T = Integer（自动装箱）。',
-                  15: '从两个 String 推断 T = String。',
+                  5: '返回类型前的 <T> 声明这是一个泛型方法，T 的作用域仅限当前方法。',
+                  6: '取出首个元素，返回值类型与传入列表的元素类型自动一致。',
+                  9: '上界 Comparable<T> 要求传入类型必须能互相比较，否则编译期直接报错。',
+                  10: '有了上界担保，方法内可以放心调用 compareTo。',
+                  14: 'Arrays.asList("a", "b") 生成 List<String>，编译器自动推断 T = String。',
+                  15: '从两个 int 实参自动装箱并推断 T = Integer。',
+                  16: '从两个 String 实参推断 T = String，同一个 max 方法直接复用。',
                 },
-                takeaway: '**一般规则**：泛型方法把类型参数写在返回类型前；上界让你在方法内安全调用边界类型的方法。',
+                takeaway: '泛型方法把 `<T>` 写在返回类型前；加上 `extends` 上界后，方法内部就能安全调用上界类型的方法。',
               },
             ],
           },
@@ -130,7 +131,20 @@ public class GenericMethod {
             question: '下面哪个泛型用法不合法？',
             options: ['`Box<String> box = new Box<>("x");`', '`List<Integer> nums = new ArrayList<>();`', '`Box<int> box = new Box<>(1);`', '`<T extends Number> double sum(T a)`'],
             answerIndex: 2,
-            explanation: '泛型参数只能是引用类型，int 不能作为类型参数；应使用 Integer，自动装箱会处理转换。',
+            explanation: '泛型的类型实参只能是引用类型，`int` 不能直接放进尖括号；应改用包装类 `Integer`，由自动装箱处理基本类型转换。',
+          },
+        },
+        {
+          id: 'c8l1-quiz-2',
+          type: 'quiz',
+          content: {
+            kind: 'fill',
+            question: '补全下面泛型方法的类型上界关键字，使方法内可以安全调用 `Number` 的 `doubleValue()`：',
+            before: 'static <T ',
+            after: ' Number> double toDouble(T val) { return val.doubleValue(); }',
+            answers: ['extends'],
+            placeholder: '填入一个关键字',
+            explanation: '在泛型上界声明中，无论上界是类（如 `Number`）还是接口（如 `Comparable<T>`），Java 统一使用关键字 `extends`，不写 `implements`。',
           },
         },
         {
@@ -198,7 +212,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              '上界 Comparable<T> 保证 T 有 compareTo；方法对 Integer、String 等可比较类型都适用。main 传入 int，自动装箱为 Integer。',
+              '上界 Comparable<T> 保证 T 一定拥有 compareTo 方法，因此对 Integer、String 等可比较类型都通用。main 中传入 int 时会自动装箱为 Integer。',
           },
         },
         {
@@ -208,19 +222,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：泛型把类型参数化，编译器据此检查，避免运行时强转。',
+                text: '泛型把类型当成参数，让编译器在编译期替你核对元素类型，省去手写强转并杜绝运行时强转崩溃。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：泛型参数只能是引用类型；基本类型要用包装类并自动装箱。',
+                text: '泛型实参只能是引用类型；存基本类型时必须用对应的包装类（如 `Integer`），借助自动装箱与拆箱转换。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：泛型方法在返回类型前声明 `<T>`；`<T extends Bound>` 限定可调用的方法。',
+                text: '泛型方法在返回类型前声明 `<T>`；用 `<T extends 上界>` 可以限定实参范围并解锁上界类型的方法。',
               },
               {
                 kind: 'scenario',
-                text: 'Box 保存 String / Integer；first 与 max 展示类型推断与上界。',
+                text: '`Box<T>` 演示了一套类代码装不同类型；`first` 与 `max` 演示了泛型方法的类型推断与 `Comparable` 上界。',
               },
             ],
           },
@@ -232,18 +246,18 @@ public class Main {
             items: [
               {
                 wrong: 'Box<int> box = new Box<>(1);',
-                why: '泛型参数不能是基本类型。',
+                why: '泛型类型实参不支持基本类型，编译直接报错。',
                 right: 'Box<Integer> box = new Box<>(1);',
               },
               {
                 wrong: 'List list = new ArrayList();\nlist.add("a");\nString s = (String) list.get(0);',
-                why: '原始类型绕过了泛型检查，错误只能在运行时暴露。',
-                right: '声明 `List<String>`，让编译器检查。',
+                why: '不写尖括号的原始类型绕过了编译期类型安检，一旦混入别的类型只能在运行时报错。',
+                right: '始终写明参数化类型 `List<String> list = new ArrayList<>();`。',
               },
               {
                 wrong: '认为 `Box<String>` 与 `Box<Integer>` 在运行时是两个不同的类。',
-                why: '类型擦除后它们共享同一个类，运行时看不到类型参数。',
-                right: '把泛型当作编译期约束，不要依赖运行时类型判断。',
+                why: '编译后经过类型擦除，它们在 JVM 里共享同一个 `Box` 类。',
+                right: '把泛型视为编译期安全防线，下一节我们就来揭开类型擦除的原理。',
               },
             ],
           },
@@ -254,40 +268,39 @@ public class Main {
       id: 'c8l2',
       chapter: 8,
       title: '类型擦除及其限制',
-      summary: '泛型在编译后被擦除为原始类型；因此不能 new T、不能 instanceof T、不能创建泛型数组。',
+      summary: '进站严查实名车票，上车后都是普通座椅：编译后 <T> 会被擦回 Object 或上界，这也自然解释了为什么不能 new T() 或 T.class。',
       steps: [
         {
           id: 'c8l2-s1',
           type: 'goal',
           content: {
-            text: '你能解释类型擦除，列出泛型的常见限制，并识别原始类型造成的堆污染风险。',
-            checklist: ['知道擦除到上界', '知道不能 new T / instanceof T', '知道原始类型会关闭泛型检查'],
+            text: '你能用大白话和标准术语解释类型擦除的来龙去脉，推导出泛型的常见限制，并看懂原始类型引发的堆污染。',
+            checklist: ['理解为什么运行时 `List<String>` 和 `List<Integer>` 的 `getClass()` 完全一样', '能顺理成章解释为什么不能写 `new T()` / `T.class` / `instanceof T`', '知道原始类型与堆污染的风险'],
           },
         },
         {
           id: 'c8l2-s2',
           type: 'concept',
           content: {
-            title: '编译期存在，运行期消失',
+            title: '进站严查实名票，上车全是普通座：类型擦除',
             paragraphs: [
-              'Java 泛型通过**类型擦除**实现：编译后类型参数被擦除为它的上界（默认 Object），运行时不再保留具体类型。',
-              '所以 `List<String>` 与 `List<Integer>` 在运行时是同一个类；不能靠 `instanceof List<String>` 判断元素类型。',
-              '限制：不能 `new T()`、不能 `new T[]`、不能 `instanceof T`、不能在静态上下文中使用类的类型参数、不能以泛型类型重载方法。',
-              '原始类型（raw type）会关闭泛型检查；把错误类型放进集合，取出时才抛 ClassCastException，这叫堆污染。',
-              '擦除会生成桥方法（bridge method）来维持重写与多态，但这是编译器实现细节，日常只需知道“运行时没有 T”。',
-              'C++ 模板会为每组类型生成代码（具体化），Java 不会；这解释了 Java 泛型的限制与二进制兼容性取舍。',
+              '刚接触 Java 泛型的人都会奇怪：为什么运行时打印 `new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass()` 结果居然是 `true`？这要回到 Java 5 诞生时的历史包袱——当时市面上已经跑着海量 Java 1.4 的老代码，为了让新老字节码无缝兼容，Java 选择了**类型擦除（Type Erasure）**方案。',
+              '你可以把 `javac` 编译器想象成高铁进站口的实名制闸机：进站（编译期）时它严查实名车票，绝不允许把 `Integer` 塞进 `List<String>`；一旦检票通过生成 `.class` 字节码（上车坐定），车厢里的座椅本身都是普通座——编译器会把 `<T>` 统统擦回 `Object`（如果写了 `<T extends Number>` 就擦到上界 `Number`），并在取元素的地方自动补上 `(String)` 强转指令。',
+              '想通了**“运行时根本不知道 `T` 是谁”**，泛型的各种限制就完全不用死记硬背了：`new T()` 不行（运行时不知道该调哪个类的构造器）、`new T[10]` 不行（Java 数组在堆里必须记住确切的元素类型）、`T.class` 和 `x instanceof T` 也都不行。同理，两个方法如果只靠 `List<String>` 和 `List<Integer>` 区分重载也不行，因为擦除后签名都变成了 `print(List)`。',
+              '如果你丢掉尖括号写成老式的 `List raw = names;`（规范术语叫**原始类型 Raw Type**），相当于带人翻栏杆绕过进站闸机，编译器只能发出 `unchecked` 警告。一旦塞进错误类型的对象，当时不报错，等到后面从 `List<String>` 取元素自动强转时才突然炸出 `ClassCastException`——这种把异类对象混进泛型容器的问题就叫**堆污染（Heap Pollution）**。',
+              '那万一框架或工具方法在运行时真的需要知道 `T` 是什么类（比如 JSON 反序列化造对象）怎么办？标准解法是让调用方显式传一张“身份证”进来，例如 ` <T> T parse(String json, Class<T> type)`。',
             ],
             table: {
-              headers: ['操作', '是否允许', '原因'],
+              headers: ['写法', '能否编译', '背后的擦除原因'],
               rows: [
-                ['`new T()`', '否', '运行时不知道 T 的构造器'],
-                ['`new T[10]`', '否', '运行时不知道元素类型'],
-                ['`x instanceof T`', '否', '运行时没有 T'],
-                ['`List<int>`', '否', '泛型参数必须是引用类型'],
-                ['原始类型 `List`', '允许但有警告', '关闭泛型检查'],
+                ['`new T()`', '不能', '擦除后 T 变成 Object，运行时不知道具体构造器'],
+                ['`new T[10]`', '不能', '数组在运行时必须携带确切元素类型，而 T 已擦除'],
+                ['`T.class` / `x instanceof T`', '不能', '运行时字节码里已经没有 T 这个类型参数'],
+                ['`print(List<String>)` 与 `print(List<Integer>)` 同名重载', '不能', '擦除后两个方法签名都退化成 `print(List)`'],
+                ['裸写原始类型 `List`', '能（带警告）', '兼容老代码，但彻底关掉了泛型安检，易造成堆污染'],
               ],
             },
-            note: '需要运行时类型信息时，把 `Class<T>` 作为参数传入（如 `Class<T> type`），不要试图从泛型参数里拿。',
+            note: '运行时确实需要创建 `T` 的实例时，在 JDK 1.8 中要么传入 `Class<T>`，要么传入工厂函数 `Supplier<T>`（第 10 章会学到）。',
           },
         },
         {
@@ -296,7 +309,7 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：不同类型参数共享同一个运行时类',
+                name: '场景 1：不同类型参数在运行时共享同一个 Class',
                 code: `import java.util.ArrayList;
 import java.util.List;
 
@@ -310,15 +323,15 @@ public class ErasureDemo {
 }`,
                 output: 'true\njava.util.ArrayList',
                 lineNotes: {
-                  6: '编译期类型是 List<String>。',
-                  7: '编译期类型是 List<Integer>。',
-                  8: '擦除后都是 ArrayList，运行时类相同，结果为 true。',
-                  9: '运行时类名不包含 String 或 Integer。',
+                  6: '编译期安检条是 List<String>，只准装字符串。',
+                  7: '编译期安检条是 List<Integer>，只准装整数。',
+                  8: '编译后泛型参数被擦除，运行时两者都是同一个 ArrayList 类，输出 true。',
+                  9: '运行时类名只有 java.util.ArrayList，看不见 String 或 Integer。',
                 },
-                takeaway: '**一般规则**：泛型是编译期约束；运行时只能看到擦除后的原始类。',
+                takeaway: '泛型安检只发生在编译期；进到 JVM 运行期后，看到的全是擦除后的原始类。',
               },
               {
-                name: '场景 2：原始类型造成堆污染',
+                name: '场景 2：原始类型绕过安检导致堆污染',
                 code: `import java.util.ArrayList;
 import java.util.List;
 
@@ -331,15 +344,14 @@ public class RawDemo {
         System.out.println(first);
     }
 }`,
-                output: 'Exception in thread "main" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String',
+                output: 'Exception in thread "main" java.lang.ClassCastException: java.lang.Integer cannot be cast to java.lang.String',
                 lineNotes: {
-                  6: '一个正常声明为 List<String> 的集合。',
-                  7: '赋给原始类型 List，泛型检查被绕过，编译器给出 unchecked 警告。',
-                  8: '把 Integer 放进本应是 String 的集合。',
-                  9: '取出时编译器插入强转 `(String)`，运行时发现是 Integer。',
-                  10: '抛 ClassCastException，问题在很远的地方才暴露。',
+                  6: '正常创建了贴着 String 标签的列表。',
+                  7: '赋给不带泛型的原始类型 List，相当于拆掉了编译期安检门（会产生 unchecked 警告）。',
+                  8: '塞入整数 42 时居然不报错——这就是堆污染，雷已经埋下了。',
+                  9: '通过 List<String> 读取时，编译器自动插入的 (String) 强转撞上了 Integer，当场抛出 ClassCastException。',
                 },
-                takeaway: '**一般规则**：不要使用原始类型；它让错误从编译期推迟到运行时，并可能污染整个集合。',
+                takeaway: '新代码里永远不要裸写原始类型 `List` 或 `Map`；它不会帮你省事，只会把编译期一眼能看见的错拖延成运行时的隐蔽崩溃。',
               },
             ],
           },
@@ -349,9 +361,20 @@ public class RawDemo {
           type: 'quiz',
           content: {
             kind: 'judge',
-            statement: '在泛型类中可以直接写 `T[] values = new T[10];`。',
+            statement: '在泛型类 `Box<T>` 中，可以直接写 `T[] values = new T[10];` 来创建泛型数组。',
             answer: false,
-            explanation: '类型擦除后运行时不知道 T 是什么，无法创建对应类型的数组；应使用 `Object[]` 加转换，或传入 `Class<T>` / 用集合代替数组。',
+            explanation: '类型擦除后运行时根本不知道 `T` 具体是什么类型，无法在堆上分配确切元素类型的数组；通常改用 `List<T>`，或在内部用 `Object[]` 维护（如 `ArrayList` 源码的做法）。',
+          },
+        },
+        {
+          id: 'c8l2-quiz-2',
+          type: 'quiz',
+          content: {
+            kind: 'fill',
+            question: '写出下面代码运行后输出的结果（`true` 或 `false`）：\n`List<String> a = new ArrayList<>();`\n`List<Double> b = new ArrayList<>();`\n`System.out.println(a.getClass() == b.getClass());`',
+            answers: ['true'],
+            placeholder: 'true 或 false',
+            explanation: '由于类型擦除，`ArrayList<String>` 与 `ArrayList<Double>` 在运行时的 `Class` 对象都是 `ArrayList.class`，因此 `==` 比较为 `true`。',
           },
         },
         {
@@ -387,9 +410,9 @@ public class Main {
     }
 }`,
             hints: [
-              '概念回顾：泛型方法在返回类型前声明 `<T>`，参数共享同一个 T。',
-              '解题方向：遍历 items，用 `Objects.equals(item, target)` 判断相等。',
-              '关键 API：`Objects.equals`、`List.size` / 增强 for。',
+              '概念回顾：泛型方法在返回类型前声明 `<T>`，两个参数共享同一个 T，编译期就能阻止传错目标类型。',
+              '解题方向：遍历 items，用 `Objects.equals(item, target)` 判断值相等并计数。',
+              '关键 API：`Objects.equals`（还能顺手防住 null 指针）。',
             ],
             tests: [
               {
@@ -439,7 +462,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              '方法对任意引用类型 T 都适用，比较交给 Objects.equals，避免 String 的 == 身份比较问题。擦除后 T 变为 Object，但编译期仍会检查调用参数类型。',
+              '虽然编译后 T 会被擦除为 Object，但编译期依然严格保证 items 的元素类型与 target 一致；配合 Objects.equals 做值比较，既通用又空安全。',
           },
         },
         {
@@ -449,19 +472,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：泛型通过类型擦除实现，运行时不保留具体类型参数。',
+                text: 'Java 泛型采用编译期检查 + 字节码类型擦除：无界 `<T>` 擦回 `Object`，有界 `<T extends X>` 擦回上界 `X`，取元素处由编译器自动补强转。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：不能 new T、new T[]、instanceof T；需要类型信息就传入 Class<T>。',
+                text: '因为运行时拿不到 `T` 的真实类型，所以不能写 `new T()`、`new T[]`、`T.class` 或 `instanceof T`；需要运行时类型信息就显式传入 `Class<T>`。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：原始类型关闭泛型检查，可能造成堆污染；始终使用参数化类型。',
+                text: '裸写原始类型（如 `List`）会关掉泛型安检、埋下堆污染隐患，最终在读取处引爆 `ClassCastException`。',
               },
               {
                 kind: 'scenario',
-                text: 'ErasureDemo 展示运行时类相同；RawDemo 展示原始类型导致的 ClassCastException。',
+                text: '`ErasureDemo` 验证了不同泛型实参在运行时是同一个类；`RawDemo` 复现了原始类型塞错数据导致的强转崩溃。',
               },
             ],
           },
@@ -473,18 +496,18 @@ public class Main {
             items: [
               {
                 wrong: 'T instance = new T();',
-                why: '擦除后不知道 T 的构造器。',
-                right: '把 `Supplier<T>` 或 `Class<T>` 传入，由调用方提供创建方式。',
+                why: '类型擦除后运行时根本不知道 T 是哪个类，找不到对应构造器。',
+                right: '让调用方传入 `Class<T>`（反射实例化）或 `Supplier<T>` 工厂函数。',
               },
               {
                 wrong: 'List raw = new ArrayList<String>();\nraw.add(1);',
-                why: '原始类型绕过检查，运行时取出会 ClassCastException。',
-                right: '写 `List<String>`，不要使用原始类型。',
+                why: '原始类型绕过编译期安检造成堆污染，后续按 String 读取时必抛 ClassCastException。',
+                right: '始终写完整的参数化类型 `List<String>`。',
               },
               {
                 wrong: 'public void print(List<String> list) {}\npublic void print(List<Integer> list) {}',
-                why: '擦除后签名都变成 print(List)，不能仅按泛型参数重载。',
-                right: '使用方法名或额外参数区分重载。',
+                why: '擦除后两个方法在字节码里都变成了 `print(List)`，方法签名冲突导致编译失败。',
+                right: '改用不同的方法名（如 `printStrings` / `printInts`）区分。',
               },
             ],
           },
@@ -495,39 +518,38 @@ public class Main {
       id: 'c8l3',
       chapter: 8,
       title: '通配符：? extends 与 ? super',
-      summary: '生产者用 extends（只读），消费者用 super（可写）；List<Integer> 不是 List<Number>。',
+      summary: '装狗的列表不能直接当动物列表传；只想往外拿数据读用 ? extends T，想往箱子里塞数据用 ? super T——记住 PECS 口诀就够了。',
       steps: [
         {
           id: 'c8l3-s1',
           type: 'goal',
           content: {
-            text: '你能解释泛型不变性，使用 `? extends` 读取、`? super` 写入，并记住 PECS 口诀。',
-            checklist: ['知道 List<Integer> 不能赋给 List<Number>', '知道 extends 只能读', '知道 super 可以写'],
+            text: '你能说清为什么 `List<Dog>` 不能直接传给 `List<Animal>`，熟练用 `? extends` 安全读取、用 `? super` 安全写入，并掌握 PECS 口诀。',
+            checklist: ['理解为什么 `List<Integer>` 不能直接赋给 `List<Number>`', '知道 `? extends T` 适合只读不写', '知道 `? super T` 适合往里塞 `T`'],
           },
         },
         {
           id: 'c8l3-s2',
           type: 'concept',
           content: {
-            title: '不变性、协变读取、逆变写入',
+            title: '为什么装狗的笼子不能当动物笼传？通配符与 PECS',
             paragraphs: [
-              '泛型默认**不变**：`List<Integer>` 不是 `List<Number>`，即使 Integer 是 Number 的子类。否则可以把 Double 加进去，破坏类型安全。',
-              '`List<? extends Number>` 表示“元素是 Number 或其子类的某个列表”；可以安全读取为 Number，但不能 add（除了 null）。',
-              '`List<? super Integer>` 表示“元素是 Integer 或其父类的某个列表”；可以写入 Integer，但读取只能当作 Object。',
-              '**PECS**：Producer Extends, Consumer Super。只读取（生产者）用 extends；只写入（消费者）用 super。',
-              '`List<?>` 等价于 `List<? extends Object>`，只能读作 Object，不能写入非 null。',
-              'Go / Python 没有 Java 这种通配符语法；理解它们的价值要回到“泛型不变性”这个约束。',
+              '先想一个特别容易卡壳的直觉问题：`Dog` 明明是 `Animal` 的子类，为什么把 `List<Dog>` 传给 `void feed(List<Animal> list)` 时，编译器死活不让过？道理其实特简单：如果编译器放行了，`feed` 方法里完全可以合法地写一句 `list.add(new Cat())`（猫也是动物嘛！）——结果方法一跑完，你的狗窝里就莫名其妙混进了一只猫！为了堵死这个漏洞，Java 泛型默认是**不变的（Invariant）**：`List<Dog>` 和 `List<Animal>`（同理 `List<Integer>` 和 `List<Number>`）之间没有任何继承关系。',
+              '那如果我的方法**只打算从箱子里往外拿数字求和，绝不往里塞新东西**呢？这时就用**上界通配符** `List<? extends Number>`：不管传进来的是 `List<Integer>` 还是 `List<Double>`，从里面掏出来的元素百分之百是 `Number`，读起来绝对安全；作为代价，编译器禁止你往这个列表里 `add` 任何元素（`null` 除外），防止你把 `Double` 塞进别人的 `List<Integer>` 里。',
+              '反过来，如果我的方法**专门负责往箱子里塞几个 `Integer`** 呢？这时就用**下界通配符** `List<? super Integer>`，意思是“装 `Integer` 或 `Integer` 某种父类的列表”。不管调用方拿 `List<Integer>`、`List<Number>` 还是 `List<Object>` 过来接，装几个 `Integer` 进去都稳稳当当！至于从里面往外读，因为不确定到底是哪个父类，编译器就只能按最顶层的 `Object` 给你。',
+              '把这两条合成一句全世界 Java 程序员都在背的口诀，就是 **PECS（Producer Extends, Consumer Super）**：容器在参数里只负责**往外产数据供你读（Producer）**，用 `? extends T`；容器在参数里负责**往里吃你塞进去的数据（Consumer）**，用 `? super T`；如果一个方法既要按 `T` 读又要往里写 `T`，那就别用通配符，直接写精确的 `List<T>`。',
+              '顺带一提，单写一个问号 `List<?>`（无界通配符）等价于 `List<? extends Object>`：读出来是 `Object`、不能往里塞非 `null` 元素，适合“打印列表大小或逐项打印日志”这种跟具体类型无关的只读工具方法。',
             ],
             table: {
-              headers: ['写法', '能读成', '能写入', '典型用途'],
+              headers: ['参数写法', '往外读能拿到什么', '往里写能塞什么', '大白话定位'],
               rows: [
-                ['`List<? extends Number>`', 'Number', '不能（null 除外）', '求和、遍历'],
-                ['`List<? super Integer>`', 'Object', 'Integer 及其子类', '批量添加'],
-                ['`List<?>`', 'Object', '不能（null 除外）', '只读查看'],
-                ['`List<Number>`', 'Number', 'Number 及其子类', '精确类型'],
+                ['`List<? extends Number>`', '`Number`', '不能写（`null` 除外）', '只读生产者（求和、统计、遍历）'],
+                ['`List<? super Integer>`', '只能当 `Object`', '`Integer` 及其子类', '写入消费者（往目标容器里灌数据）'],
+                ['`List<?>`', '只能当 `Object`', '不能写（`null` 除外）', '不挑类型的纯只读查看'],
+                ['`List<Number>`', '`Number`', '`Number` 及其子类', '既读又写，但拒绝 `List<Integer>` 传入'],
               ],
             },
-            note: '通配符不是“任意类型随便用”，而是对读写能力做精确限制；限制越精确，接口越安全。',
+            note: '标准库里的 `Collections.copy(List<? super T> dest, List<? extends T> src)` 就是 PECS 的教科书范本：源列表 `src` 往外产数据用 `extends`，目标列表 `dest` 往里吃数据用 `super`。',
           },
         },
         {
@@ -536,8 +558,9 @@ public class Main {
           content: {
             scenarios: [
               {
-                name: '场景 1：extends 读取数字列表',
-                code: `import java.util.List;
+                name: '场景 1：? extends Number 只读汇总各种数字列表',
+                code: `import java.util.Arrays;
+import java.util.List;
 
 public class SumDemo {
     static double sum(List<? extends Number> numbers) {
@@ -549,22 +572,22 @@ public class SumDemo {
     }
 
     public static void main(String[] args) {
-        System.out.println(sum(List.of(1, 2, 3)));
-        System.out.println(sum(List.of(1.5, 2.5)));
+        System.out.println(sum(Arrays.asList(1, 2, 3)));
+        System.out.println(sum(Arrays.asList(1.5, 2.5)));
     }
 }`,
                 output: '6.0\n4.0',
                 lineNotes: {
-                  4: '接受 Number 任意子类型的列表；List<Integer>、List<Double> 都能传入。',
-                  6: '读取的元素一定可以当作 Number。',
-                  7: '用 doubleValue 统一读取数值。',
-                  13: 'List<Integer> 可以传给 extends Number 的参数。',
-                  14: 'List<Double> 也可以。',
+                  5: 'numbers 是往外产数据的 Producer，用 ? extends Number 放宽接收范围。',
+                  7: '不管传进来的是哪种 Number 子类列表，取出来都能安全当 Number 用。',
+                  8: '调用 Number 的 doubleValue() 统一累加。',
+                  14: 'Arrays.asList(1, 2, 3) 生成 List<Integer>，顺利传入。',
+                  15: 'Arrays.asList(1.5, 2.5) 生成 List<Double>，照样通用。',
                 },
-                takeaway: '**一般规则**：只读取元素时用 `? extends T`，可以接收 T 的任意子类型列表。',
+                takeaway: '方法只从集合里拿数据出来读时，参数写成 `? extends T`，就能通吃 `T` 的所有子类型列表。',
               },
               {
-                name: '场景 2：super 写入 Integer',
+                name: '场景 2：? super Integer 往父类型容器里灌数据',
                 code: `import java.util.ArrayList;
 import java.util.List;
 
@@ -582,13 +605,13 @@ public class AddDemo {
 }`,
                 output: '[1, 2]',
                 lineNotes: {
-                  5: '接受 Integer 或其父类型的列表。',
-                  6: '写入 Integer 是安全的：目标列表至少能容纳 Integer。',
-                  11: 'List<Number> 可以传给 `? super Integer`。',
-                  12: '调用方法，加入两个 Integer。',
-                  13: '输出 [1, 2]。',
+                  5: 'target 是用来装数据的 Consumer，用 ? super Integer 允许传入更大口径的父类型列表。',
+                  6: '往里塞 Integer 绝对安全：无论是 List<Integer>、List<Number> 还是 List<Object> 都装得下。',
+                  11: '调用方手里是一个 List<Number>。',
+                  12: '因为 Number 是 Integer 的父类，符合 ? super Integer，成功灌入默认值。',
+                  13: '打印 [1, 2]。',
                 },
-                takeaway: '**一般规则**：只写入元素时用 `? super T`，可以接收 T 的任意父类型容器。',
+                takeaway: '方法负责往传入的容器里塞 `T` 时，参数写成 `? super T`，调用方拿 `T` 或 `T` 任意父类的容器都能接。',
               },
             ],
           },
@@ -598,11 +621,21 @@ public class AddDemo {
           type: 'quiz',
           content: {
             kind: 'choice',
-            question: '一个方法只负责把 Integer 加入传入的列表，参数应写成？',
+            question: '一个工具方法专门负责把一批 `Integer` 追加到调用方传入的列表中，为了让接口最灵活，参数应写成？',
             options: ['`List<? extends Integer>`', '`List<? super Integer>`', '`List<Integer>`', '`List<?>`'],
             answerIndex: 1,
             explanation:
-              '写入用 super（消费者）。`List<? extends Integer>` 不能 add；`List<Integer>` 太窄，无法接收 List<Number>；`List<?>` 不能写非 null。',
+              '套用 PECS 口诀：该列表是吃数据的消费者（Consumer Super），用 `List<? super Integer>` 既能接 `List<Integer>`，也能接 `List<Number>` 和 `List<Object>`。`? extends` 和 `<?>` 都禁止写入非 null 元素。',
+          },
+        },
+        {
+          id: 'c8l3-quiz-2',
+          type: 'quiz',
+          content: {
+            kind: 'judge',
+            statement: '声明 `List<? extends Number> nums = Arrays.asList(1, 2, 3);` 后，写 `nums.add(4);` 可以通过编译。',
+            answer: false,
+            explanation: '编译器只知道 `nums` 是 `Number` 某个未知子类的列表（万一别人传的是 `List<Double>` 呢？），因此严禁向 `? extends` 容器写入除 `null` 以外的任何元素。',
           },
         },
         {
@@ -637,9 +670,9 @@ public class Main {
     }
 }`,
             hints: [
-              '概念回顾：`? extends Number` 允许读取为 Number，但不允许写入。',
-              '解题方向：遍历元素，累加 `number.doubleValue()`。',
-              '关键 API：`Number.doubleValue`。',
+              '概念回顾：`? extends Number` 让你把取出的每个元素都安全当作 `Number` 读取。',
+              '解题方向：用增强 for 遍历 `Number number : numbers`，累加 `number.doubleValue()`。',
+              '关键 API：`Number.doubleValue()`。',
             ],
             tests: [
               {
@@ -685,7 +718,7 @@ public class Main {
     }
 }`,
             answerWhy:
-              '`? extends Number` 接收 List<Integer>、List<Double> 等任意数值列表；方法只读取，不写入，所以 extends 合适。总和用 double 避免整数溢出。',
+              '`? extends Number` 让 `List<Integer>`、`List<Double>` 等数值列表都能直接传入；方法只往外读不往里写，正是 Producer Extends 的典型场景。',
           },
         },
         {
@@ -695,19 +728,19 @@ public class Main {
             points: [
               {
                 kind: 'general',
-                text: '**一般规则**：泛型默认不变；`List<Integer>` 不能赋给 `List<Number>`。',
+                text: '为了防止混入异类元素，泛型默认是不变的（Invariant）：哪怕 `Integer` 继承自 `Number`，`List<Integer>` 也不能赋给 `List<Number>`。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：PECS —— 生产者用 `? extends T` 读取，消费者用 `? super T` 写入。',
+                text: '记住 PECS 口诀：往外产数据供你读用 `? extends T`（Producer Extends），往里吃你塞的数据用 `? super T`（Consumer Super）。',
               },
               {
                 kind: 'general',
-                text: '**一般规则**：extends 通配符不能 add（null 除外）；super 通配符读取只能当作 Object。',
+                text: '`? extends T` 禁止写入非 `null` 元素；`? super T` 读取出来只能当 `Object` 接收；既要读 `T` 又要写 `T` 就直接用 `List<T>`。',
               },
               {
                 kind: 'scenario',
-                text: 'sum 用 extends 接收多种数值列表；addDefaults 用 super 向父类型列表写入 Integer。',
+                text: '`sum` 用 `? extends Number` 通吃整数与小数列表；`addDefaults` 用 `? super Integer` 往 `List<Number>` 里安全灌入整数。',
               },
             ],
           },
@@ -719,18 +752,18 @@ public class Main {
             items: [
               {
                 wrong: 'void add(List<? extends Number> nums) { nums.add(1); }',
-                why: 'extends 通配符的列表可能是 List<Double>，写入 Integer 不安全，编译器禁止。',
-                right: '写入用 `List<? super Integer>`。',
+                why: '调用方传进来的万一是 `List<Double>`，塞入 `Integer` 就会污染列表，编译器直接禁止。',
+                right: '需要往里塞 `Integer` 时改用 `List<? super Integer>`。',
               },
               {
                 wrong: 'List<Number> nums = new ArrayList<Integer>();',
-                why: '泛型不变性：List<Integer> 不是 List<Number> 的子类型。',
-                right: '写 `List<? extends Number>` 接收只读列表，或创建 `List<Number>`。',
+                why: '泛型不变性：`List<Integer>` 不是 `List<Number>` 的子类型。',
+                right: '只读接收用 `List<? extends Number>`，需要混合存放不同数字就 new `ArrayList<Number>()`。',
               },
               {
                 wrong: 'List<Object> objs = new ArrayList<String>();',
-                why: '同样违反不变性；String 列表不能当作 Object 列表使用。',
-                right: '需要只读时用 `List<? extends Object>` 或 `List<?>`。',
+                why: '同样撞上泛型不变性：如果允许这样赋值，别人就能借着 `objs.add(123)` 往你的字符串列表里塞整数了。',
+                right: '只读查看任意列表请写 `List<?>`。',
               },
             ],
           },

@@ -10,8 +10,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "start": "node server/index.mjs --static",
+    "setup:spring": "node scripts/setup-spring-libs.mjs",
     "lint:content": "tsx scripts/content-lint.ts",
-    "validate:exercises": "tsx scripts/validate-exercises.ts"
+    "validate:exercises": "tsx scripts/validate-exercises.ts",
+    "validate:examples": "tsx scripts/validate-examples.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.1.0",

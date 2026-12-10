@@ -3,6 +3,7 @@ import type { Step } from '../../types/content'
 import { ConceptStepView } from './ConceptStepView'
 import { ExampleStepView } from './ExampleStepView'
 import { GoalStepView } from './GoalStepView'
+import { LabStepView } from './LabStepView'
 import { PitfallStepView } from './PitfallStepView'
 import { QuizStepView } from './QuizStepView'
 import { SummaryStepView } from './SummaryStepView'
@@ -27,6 +28,8 @@ export function StepRenderer({
       return <ConceptStepView step={step} />
     case 'example':
       return <ExampleStepView step={step} />
+    case 'lab':
+      return <LabStepView step={step} onComplete={onComplete} />
     case 'quiz':
       return <QuizStepView step={step} onComplete={onComplete} />
     case 'coding':

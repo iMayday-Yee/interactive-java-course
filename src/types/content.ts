@@ -39,6 +39,12 @@ export type ExampleScenario = {
   code: string
   output?: string
   javaVersion?: string
+  /** 示例运行时的默认标准输入（可选） */
+  stdin?: string
+  /** 示例运行时的默认命令行参数（可选） */
+  args?: string[]
+  /** 是否允许直接编译运行；不填则自动检测是否含 main 方法 */
+  runnable?: boolean
   /** 行号（从 1 开始）→ 解释。 */
   lineNotes: Record<number, string>
   takeaway: string
@@ -109,6 +115,26 @@ export type SummaryStep = StepBase & {
   content: { points: SummaryPoint[] }
 }
 
+export type LabId =
+  | 'jvm-pipeline'
+  | 'stack-heap-pass'
+  | 'pool-cache-explorer'
+  | 'polymorphism-dispatch'
+  | 'hashmap-buckets'
+  | 'stream-pipeline'
+  | 'spring-ioc-aop'
+  | 'springboot-request-tx'
+
+export type LabStep = StepBase & {
+  type: 'lab'
+  content: {
+    labId: LabId
+    title: string
+    intro: string
+    tip?: string
+  }
+}
+
 export type PitfallStep = StepBase & {
   type: 'pitfall'
   content: {
@@ -120,6 +146,7 @@ export type Step =
   | GoalStep
   | ConceptStep
   | ExampleStep
+  | LabStep
   | QuizStep
   | CodingStep
   | SummaryStep

@@ -20,6 +20,10 @@ const ACCENTS = [
   '#A527A1', // 12 magenta
   '#A5276E', // 13 rose
   '#A5273C', // 14 crimson
+  '#1F7A5C', // 15 reflection / forest
+  '#2E7D32', // 16 spring leaf green
+  '#15803D', // 17 spring boot emerald
+  '#0F766E', // 18 data & tx deep teal
 ] as const
 
 const SOFTS = [
@@ -38,6 +42,10 @@ const SOFTS = [
   '#FBE4FA',
   '#FBE4F1',
   '#FBE4E8',
+  '#E4F7F0',
+  '#E6F7E8',
+  '#E3F7EA',
+  '#E2F5F3',
 ] as const
 
 export type ChapterPalette = {

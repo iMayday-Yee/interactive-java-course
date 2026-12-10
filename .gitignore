@@ -13,3 +13,6 @@ dist/
 # 编辑器
 .vscode/
 .idea/
+
+# 本地 Spring Boot 练习依赖库（通过 npm run setup:spring 下载）
+server/spring-libs/

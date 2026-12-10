@@ -24,9 +24,16 @@ const EXCEPTION_HINTS: [RegExp, string][] = [
   [/InputMismatchException/, 'Scanner 读到的内容与期望类型不匹配：先确认输入格式。'],
   [/NoSuchElementException/, '输入已经耗尽，却继续调用 next / nextInt：检查循环条件与输入组数。'],
   [/NegativeArraySizeException/, '数组长度不能为负数。'],
-  [/ClassCastException/, '类型转换失败：运行时对象的真实类型与强转目标不兼容。'],
-  [/StackOverflowError/, '栈溢出：通常是递归缺少终止条件。'],
-  [/OutOfMemoryError/, '内存不足：检查是否创建了超大数组或无限增长的结构。'],
+  [/ClassCastException/, '类型转换失败：运行时对象的真实类型与强转目标不兼容，强转前先用 instanceof 检查。'],
+  [/ConcurrentModificationException/, '遍历集合的同时直接增删了集合元素：请改用 Iterator.remove() 或集合的 removeIf(...)。'],
+  [/UnsupportedOperationException/, '对定长或只读集合（如 Arrays.asList / Collections.unmodifiableList）执行了不支持的增删修改。'],
+  [/NoUniqueBeanDefinitionException/, 'Spring 容器中同一个类型找到了多个 Bean：请用 @Qualifier("名称") 指定或给首选实现加 @Primary。'],
+  [/NoSuchBeanDefinitionException/, 'Spring 容器里没找到这个 Bean：检查是否加了 @Component/@Service/@Bean，且已被配置类导入或扫描。'],
+  [/UnsatisfiedDependencyException|BeanCreationException/, 'Spring Bean 创建或依赖注入失败：顺着报错最后的 Caused by 查看是哪个依赖缺失或初始化方法抛了异常。'],
+  [/IllegalAccessException/, '反射访问权限不足：读写 private 字段或构造器前，记得先调用 setAccessible(true)。'],
+  [/EmptyResultDataAccessException/, 'JdbcTemplate.queryForObject 没查到任何记录（要求恰好 1 行）：可先用 query 返回列表再判空。'],
+  [/StackOverflowError/, '栈溢出：通常是递归缺少终止条件，或两个方法互相无限调用。'],
+  [/OutOfMemoryError/, '内存不足：检查是否创建了超大数组或不断往集合里塞对象却不释放。'],
 ]
 
 function explainException(stderr: string): string {
@@ -186,7 +193,7 @@ export function CodingStepView({
       <div className="editor-shell">
         <div className="editor-shell__bar">
           <span>Main.java</span>
-          <span>Java 15 兼容 · 行号 · 括号匹配</span>
+          <span>JDK 1.8 标准 · 支持 Spring Boot 2.7 · 行号与括号匹配</span>
         </div>
         <Editor
           height="clamp(520px, 68vh, 760px)"

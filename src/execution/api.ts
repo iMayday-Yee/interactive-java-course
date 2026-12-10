@@ -15,6 +15,8 @@ export type Health = {
   mode: 'local'
   javaVersion: string | null
   javacVersion: string | null
+  isJava8?: boolean
+  springReady?: boolean
 }
 
 export async function checkHealth(signal?: AbortSignal): Promise<Health> {

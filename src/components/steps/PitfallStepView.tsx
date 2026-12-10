@@ -4,7 +4,7 @@ import { RichText } from '../ui/RichText'
 export function PitfallStepView({ step }: { step: PitfallStep }) {
   return (
     <div>
-      <h2 className="step-title">很多人会这么写，但错在哪</h2>
+      <h2 className="step-title">避坑指南：新手最容易踩的几个坑</h2>
       <div className="pitfall-list">
         {step.content.items.map((item, index) => (
           <section className="pitfall-item" key={index}>

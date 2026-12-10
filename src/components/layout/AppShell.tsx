@@ -6,7 +6,7 @@ import { courseStats, useProgress } from '../../state/ProgressProvider'
 export function AppShell() {
   const { progress } = useProgress()
   const stats = courseStats(progress, course.chapters)
-  const { mode, javaVersion, recheck } = useExecution()
+  const { mode, javaVersion, springReady, recheck } = useExecution()
   const badgeModifier = mode === 'local' ? 'local' : mode === 'offline' ? 'offline' : 'checking'
 
   return (
@@ -34,7 +34,7 @@ export function AppShell() {
           <span className={`exec-badge exec-badge--${badgeModifier}`}>
             <span className="exec-badge__dot" aria-hidden="true" />
             {mode === 'local'
-              ? `JDK ${javaVersion ?? ''}`.trim()
+              ? `JDK ${javaVersion ?? '1.8'}${springReady ? ' · Spring 2.7' : ''}`.trim()
               : mode === 'offline'
                 ? '离线模式'
                 : '检测中'}
