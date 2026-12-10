@@ -1,48 +1,48 @@
 :root {
-  /* Modern editorial daylight palette (Slate + Cobalt + Spring Emerald) */
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --ink: #0f172a;
-  --ink-soft: #334155;
-  --muted: #64748b;
-  --faint: #94a3b8;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
+  /* Warm Editorial palette (Ivory Paper + Sumi Ink + Indigo Ink + Pine Green) */
+  --bg: #f7f3eb;
+  --surface: #fcfaf6;
+  --surface-subtle: #efeae0;
+  --ink: #1c1917;
+  --ink-soft: #44403c;
+  --muted: #78716c;
+  --faint: #a8a29e;
+  --line: #e6dfd3;
+  --line-strong: #d4cbbe;
 
   /* Primary & semantic accents */
-  --primary: #2563eb;
-  --primary-strong: #1d4ed8;
-  --primary-soft: #eff6ff;
-  --green: #059669;
-  --green-strong: #047857;
-  --green-soft: #ecfdf5;
-  --amber: #d97706;
-  --amber-strong: #b45309;
-  --amber-soft: #fffbeb;
+  --primary: #23405c;
+  --primary-strong: #182e44;
+  --primary-soft: #e8eff5;
+  --green: #1f6f54;
+  --green-strong: #16533e;
+  --green-soft: #e6f2ec;
+  --amber: #b45309;
+  --amber-strong: #92400e;
+  --amber-soft: #fef5e7;
 
   /* Semantic feedback */
-  --warn: #d97706;
-  --warn-soft: #fffbeb;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
-  --success: #059669;
-  --success-soft: #ecfdf5;
+  --warn: #b45309;
+  --warn-soft: #fef5e7;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --success: #1f6f54;
+  --success-soft: #e6f2ec;
 
-  /* Code plates */
-  --code-bg: #f8fafc;
-  --code-surface: #ffffff;
-  --code-ink: #1e293b;
-  --code-muted: #64748b;
-  --code-line: #e2e8f0;
+  /* Code & lab surfaces (warm parchment for labs/editor; .code-block uses explicit dark plate) */
+  --code-bg: #efeae0;
+  --code-surface: #fcfaf6;
+  --code-ink: #1c1917;
+  --code-muted: #78716c;
+  --code-line: #e6dfd3;
 
-  /* Cohesive progress gradient (Cobalt -> Spring Emerald) */
-  --rainbow: linear-gradient(90deg, #2563eb 0%, #0ea5e9 55%, #059669 100%);
+  /* Editorial progress gradient (Indigo Ink -> Slate Blue -> Pine Green) */
+  --rainbow: linear-gradient(90deg, #23405c 0%, #355c7d 52%, #1f6f54 100%);
 
   /* Panels */
-  --panel: #f8fafc;
-  --panel-head: #f1f5f9;
-  --panel-border: #e2e8f0;
+  --panel: #f4efe4;
+  --panel-head: #ece5d6;
+  --panel-border: #dcd5c9;
   --panel-foot: #f8fafc;
   --line-note-bg: #ffffff;
 

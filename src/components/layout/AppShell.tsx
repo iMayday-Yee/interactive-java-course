@@ -1,13 +1,18 @@
+import { useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { course } from '../../content'
 import { useExecution } from '../../execution/ExecutionProvider'
 import { courseStats, useProgress } from '../../state/ProgressProvider'
+import { SidebarCatalog } from './SidebarCatalog'
 
 export function AppShell() {
   const { progress } = useProgress()
   const stats = courseStats(progress, course.chapters)
   const { mode, javaVersion, springReady, recheck } = useExecution()
   const badgeModifier = mode === 'local' ? 'local' : mode === 'offline' ? 'offline' : 'checking'
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  )
 
   return (
     <div className="app-shell">
@@ -59,9 +64,20 @@ export function AppShell() {
         </div>
       ) : null}
 
-      <main id="main" className="page">
-        <Outlet />
-      </main>
+      <div className={`workspace-body${sidebarOpen ? ' workspace-body--with-sidebar' : ''}`}>
+        <SidebarCatalog
+          open={sidebarOpen}
+          onToggle={() => setSidebarOpen((v) => !v)}
+          onCloseMobile={() => {
+            if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+              setSidebarOpen(false)
+            }
+          }}
+        />
+        <main id="main" className="page">
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

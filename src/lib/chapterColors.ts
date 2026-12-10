@@ -8,23 +8,23 @@ export type ChapterPalette = {
 }
 
 const JAVA_TRACK: ChapterPalette = {
-  accent: '#2563EB',
-  accent2: '#3B82F6',
-  accent3: '#0EA5E9',
-  soft: '#EFF6FF',
+  accent: '#23405C',
+  accent2: '#182E44',
+  accent3: '#355C7D',
+  soft: '#E8EFF5',
 }
 
 const SPRING_TRACK: ChapterPalette = {
-  accent: '#059669',
-  accent2: '#10B981',
-  accent3: '#0D9488',
-  soft: '#ECFDF5',
+  accent: '#1F6F54',
+  accent2: '#16533E',
+  accent3: '#2E8B6C',
+  soft: '#E6F2EC',
 }
 
 /**
- * 克制的双主线配色：
- * - 第 0~14 章（Java 1.8 核心）：沉稳钴蓝
- * - 第 15~18 章（框架底座 / Spring / Spring Boot 2.7）：清透 Spring 翠绿
+ * 暖纸编辑部双主线配色：
+ * - 第 0~14 章（Java 1.8 核心）：沉稳黛蓝（Indigo Ink）
+ * - 第 15~18 章（框架底座 / Spring / Spring Boot 2.7）：深松绿（Pine Green）
  */
 export function chapterPalette(number: number): ChapterPalette {
   return number >= 15 ? SPRING_TRACK : JAVA_TRACK
@@ -41,4 +41,4 @@ export function chapterStyle(number: number): CSSProperties {
   } as CSSProperties
 }
 
-export const RAINBOW_GRADIENT = 'linear-gradient(90deg, #2563EB 0%, #0EA5E9 55%, #059669 100%)'
+export const RAINBOW_GRADIENT = 'linear-gradient(90deg, #23405C 0%, #355C7D 52%, #1F6F54 100%)'
