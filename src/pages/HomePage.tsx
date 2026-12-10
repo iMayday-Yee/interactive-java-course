@@ -23,6 +23,13 @@ export function HomePage() {
   const [openChapterIds, setOpenChapterIds] = useState<Set<string>>(
     () => new Set(initialChapter ? [initialChapter.id] : []),
   )
+  const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'spring'>('all')
+
+  const visibleChapters = course.chapters.filter((chapter) => {
+    if (trackFilter === 'java') return chapter.number < 15
+    if (trackFilter === 'spring') return chapter.number >= 15
+    return true
+  })
 
   const continueHref = lastLesson
     ? `/lesson/${lastLesson.id}/${progress.lastStepIndex}`
@@ -86,16 +93,47 @@ ${stats.completedLessons} / ${stats.lessonCount} 节`}
       </section>
 
       <div className="catalog-controls">
-        <span className="catalog-controls__count">
-          {course.chapters.length} 章 · {stats.lessonCount} 节 · {stats.totalSteps} 步
-        </span>
-        <button type="button" className="btn btn--ghost btn--small" onClick={toggleAll}>
-          {allOpen ? '折叠全部' : '展开全部'}
-        </button>
+        <div className="track-tabs" role="tablist" aria-label="按学习阶段筛选">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={trackFilter === 'all'}
+            className={`track-tab${trackFilter === 'all' ? ' track-tab--active' : ''}`}
+            onClick={() => setTrackFilter('all')}
+          >
+            全部课程 ({course.chapters.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={trackFilter === 'java'}
+            className={`track-tab${trackFilter === 'java' ? ' track-tab--active' : ''}`}
+            onClick={() => setTrackFilter('java')}
+          >
+            Java 1.8 核心 (0–14)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={trackFilter === 'spring'}
+            className={`track-tab${trackFilter === 'spring' ? ' track-tab--active' : ''}`}
+            onClick={() => setTrackFilter('spring')}
+          >
+            Spring &amp; Boot 2.7 (15–18)
+          </button>
+        </div>
+        <div className="catalog-controls__right">
+          <span className="catalog-controls__count">
+            {visibleChapters.length} 章 · {stats.lessonCount} 节 · {stats.totalSteps} 步
+          </span>
+          <button type="button" className="btn btn--ghost btn--small" onClick={toggleAll}>
+            {allOpen ? '折叠全部' : '展开全部'}
+          </button>
+        </div>
       </div>
 
       <div className="home-sections">
-        {course.chapters.map((chapter) => {
+        {visibleChapters.map((chapter) => {
           const chapterSteps = chapter.lessons.reduce((total, lesson) => total + lesson.steps.length, 0)
           const chapterCompleted = chapter.lessons.reduce(
             (total, lesson) => total + completedCountForLesson(progress, lesson),

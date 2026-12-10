@@ -1,64 +1,70 @@
 :root {
-  /* canvas & ink */
-  --bg: #f6f8fb;
+  /* Modern editorial daylight palette (Slate + Cobalt + Spring Emerald) */
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --ink: #15202b;
+  --surface-subtle: #f1f5f9;
+  --ink: #0f172a;
   --ink-soft: #334155;
-  --muted: #5c6b7d;
-  --faint: #607286;
-  --line: #dee5ee;
-  --line-strong: #c4cfdc;
+  --muted: #64748b;
+  --faint: #94a3b8;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
 
-  /* daylight signals: cobalt / emerald / amber */
+  /* Primary & semantic accents */
   --primary: #2563eb;
   --primary-strong: #1d4ed8;
-  --primary-soft: #e8f0ff;
-  --green: #0a7a57;
-  --green-strong: #076a4b;
-  --green-soft: #e4f5ee;
+  --primary-soft: #eff6ff;
+  --green: #059669;
+  --green-strong: #047857;
+  --green-soft: #ecfdf5;
   --amber: #d97706;
-  --amber-strong: #9a4a05;
-  --amber-soft: #fef3e2;
+  --amber-strong: #b45309;
+  --amber-soft: #fffbeb;
 
-  /* semantic */
+  /* Semantic feedback */
   --warn: #d97706;
-  --warn-soft: #fef3e2;
-  --danger: #c0392b;
-  --danger-soft: #fdecea;
-  --success: #0a7a57;
-  --success-soft: #e4f5ee;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --success: #059669;
+  --success-soft: #ecfdf5;
 
-  /* code */
-  --code-bg: #eff4fd;
-  --code-surface: #eff4fd;
-  --code-ink: #1f2a37;
-  --code-muted: #5c6e82;
-  --code-line: #d4e1f4;
+  /* Code plates */
+  --code-bg: #f8fafc;
+  --code-surface: #ffffff;
+  --code-ink: #1e293b;
+  --code-muted: #64748b;
+  --code-line: #e2e8f0;
 
-  /* 章节光谱：与 src/lib/chapterColors.ts 的 15 个 accent 保持一致 */
-  --rainbow: linear-gradient(90deg, #AE4829 0.0%, #A57727 7.1%, #898C21 14.3%, #669924 21.4%, #399D25 28.6%, #259D41 35.7%, #259D71 42.9%, #25999D 50.0%, #276EA5 57.1%, #273CA5 64.3%, #4427A5 71.4%, #7727A5 78.6%, #A527A1 85.7%, #A5276E 92.9%, #A5273C 100%);
+  /* Cohesive progress gradient (Cobalt -> Spring Emerald) */
+  --rainbow: linear-gradient(90deg, #2563eb 0%, #0ea5e9 55%, #059669 100%);
 
-  /* washes */
-  --panel: #eef3fa;
-  --panel-head: #e6eef9;
-  --panel-border: #cfdcec;
-  --panel-foot: #f7fafe;
+  /* Panels */
+  --panel: #f8fafc;
+  --panel-head: #f1f5f9;
+  --panel-border: #e2e8f0;
+  --panel-foot: #f8fafc;
   --line-note-bg: #ffffff;
 
+  /* Elevation shadows */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 4%);
+  --shadow-md: 0 4px 16px -4px rgb(15 23 42 / 7%), 0 1px 3px rgb(15 23 42 / 4%);
+  --shadow-lg: 0 12px 32px -8px rgb(15 23 42 / 10%), 0 2px 6px rgb(15 23 42 / 4%);
+
   --font-body: 'IBM Plex Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-display: 'IBM Plex Serif', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --font-display: 'IBM Plex Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
-  --fs-body: 18px;
-  --fs-small: 15px;
-  --fs-tiny: 13px;
-  --fs-code: 15px;
-  --fs-h1: 56px;
-  --fs-h2: 32px;
-  --fs-h3: 24px;
-  --fs-h4: 19px;
-  --lh-body: 1.72;
-  --maxw: 1120px;
-  --reading: 1064px;
-  --radius: 8px;
+  --fs-body: 17px;
+  --fs-small: 14.5px;
+  --fs-tiny: 12.5px;
+  --fs-code: 14.5px;
+  --fs-h1: 48px;
+  --fs-h2: 26px;
+  --fs-h3: 22px;
+  --fs-h4: 17px;
+  --lh-body: 1.75;
+  --maxw: 1080px;
+  --reading: 1020px;
+  --radius: 10px;
 }

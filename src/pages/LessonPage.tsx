@@ -119,11 +119,15 @@ export function LessonPage() {
           </span>
           <div className="step-ticks" aria-label={`本节进度 ${percent}%`}>
             {lesson.steps.map((item, index) => (
-              <span
+              <button
+                type="button"
                 className={`step-tick${completedIds.has(item.id) ? ' step-tick--done' : ''}${
                   index === stepIndex ? ' step-tick--current' : ''
                 }`}
                 key={item.id}
+                title={`第 ${index + 1} 步 · ${STEP_TYPE_LABEL[item.type]}`}
+                aria-label={`跳到第 ${index + 1} 步：${STEP_TYPE_LABEL[item.type]}`}
+                onClick={() => navigate(`/lesson/${lesson.id}/${index}`, { replace: true })}
               />
             ))}
           </div>
@@ -133,8 +137,9 @@ export function LessonPage() {
 
       <div className="step-zone">
         <div className={`step-enter step-enter--${step.type}`} key={step.id}>
-          <div className="step-mark" aria-hidden="true">
+          <div className="step-mark">
             <span className="step-mark__num">{String(stepIndex + 1).padStart(2, '0')}</span>
+            <span className="step-mark__type">{STEP_TYPE_LABEL[step.type]}</span>
           </div>
           <StepRenderer step={step} skippedLabels={skippedLabels} onComplete={completeCurrent} />
         </div>
