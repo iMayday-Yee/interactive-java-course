@@ -178,9 +178,6 @@ function FillQuiz({
 
   return (
     <div>
-      <p className="step-copy">
-        <RichText text={content.question} />
-      </p>
       <div className="quiz-fill">
         {content.before ? <span>{content.before}</span> : null}
         <input
@@ -269,9 +266,6 @@ function OrderQuiz({
 
   return (
     <div>
-      <p className="step-copy">
-        <RichText text={content.question} />
-      </p>
       <ol className="quiz-order">
         {order.map((lineIndex, position) => (
           <li
@@ -356,9 +350,9 @@ export function QuizStepView({ step, onComplete }: { step: QuizStep; onComplete:
   return (
     <div className="quiz">
       {content.kind !== 'judge' ? (
-        <p className="quiz__question">
+        <div className="quiz__question">
           <RichText text={content.question} />
-        </p>
+        </div>
       ) : null}
       {content.kind === 'choice' ? <ChoiceQuiz content={content} {...shared} /> : null}
       {content.kind === 'judge' ? <JudgeQuiz content={content} {...shared} /> : null}
