@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
-import Editor from '@monaco-editor/react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Editor, { type OnMount } from '@monaco-editor/react'
 import type { CodingExercise, TestCase } from '../../types/content'
 import type { DiffLine, RunTestsResult, TestOutcome } from '../../execution/types'
 import { runTests } from '../../execution/api'
 import { useExecution } from '../../execution/ExecutionProvider'
+import { escapeEditingFocus, isModalOpen, isTypingTarget } from '../../lib/keyboard'
 import { useProgress } from '../../state/ProgressProvider'
 import { JAVA_LESSON_THEME } from '../../lib/monacoSetup'
 import { CodeBlock } from '../ui/CodeBlock'
@@ -128,6 +129,7 @@ export function CodingStepView({
   const [showOffline, setShowOffline] = useState(false)
   const [hintsShown, setHintsShown] = useState(0)
   const [showAnswer, setShowAnswer] = useState(false)
+  const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
 
   const staticIssues = useMemo(() => {
     const issues: string[] = []
@@ -145,7 +147,7 @@ export function CodingStepView({
     setDraft(exercise.exerciseId, next)
   }
 
-  const handleRun = async () => {
+  const handleRun = useCallback(async () => {
     if (mode !== 'local') {
       setShowOffline(true)
       setResult(null)
@@ -161,7 +163,35 @@ export function CodingStepView({
       const allPass = testsResult.outcomes.length > 0 && testsResult.outcomes.every((item) => item.status === 'pass')
       if (allPass) onComplete()
     }
-  }
+  }, [code, exercise.tests, mode, onComplete])
+
+  const handleRunRef = useRef(handleRun)
+  handleRunRef.current = handleRun
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (isModalOpen() || isTypingTarget(event.target)) return
+      if (event.target instanceof HTMLElement && event.target.closest('.course-sidebar')) return
+
+      const key = event.key.toLowerCase()
+      if (key === 'e' || key === 'i') {
+        event.preventDefault()
+        editorRef.current?.focus()
+      } else if (key === 'r' && !running && mode !== 'checking') {
+        event.preventDefault()
+        void handleRun()
+      } else if (key === 'h' && hintsShown < exercise.hints.length) {
+        event.preventDefault()
+        setHintsShown((current) => Math.min(current + 1, exercise.hints.length))
+      } else if (key === 'v') {
+        event.preventDefault()
+        setShowAnswer((current) => !current)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [exercise.hints.length, handleRun, hintsShown, mode, running])
 
   const resetCode = () => {
     if (code !== exercise.skeleton && !window.confirm('恢复初始代码会覆盖当前草稿，继续吗？')) return
@@ -192,8 +222,8 @@ export function CodingStepView({
 
       <div className="editor-shell">
         <div className="editor-shell__bar">
-          <span>Main.java</span>
-          <span>JDK 1.8 标准 · 支持 Spring Boot 2.7 · 行号与括号匹配</span>
+          <span>Main.java · 按 E 进入编辑 · Ctrl+Enter 运行 · Esc 退出编辑</span>
+          <span>JDK 1.8 · Spring Boot 2.7</span>
         </div>
         <Editor
           height="clamp(520px, 68vh, 760px)"
@@ -201,6 +231,15 @@ export function CodingStepView({
           value={code}
           onChange={handleChange}
           theme={JAVA_LESSON_THEME}
+          onMount={(editor, monaco) => {
+            editorRef.current = editor
+            editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+              void handleRunRef.current()
+            })
+            editor.addCommand(monaco.KeyCode.Escape, () => {
+              escapeEditingFocus()
+            })
+          }}
           loading={<div className="editor-loading">正在加载编辑器…</div>}
           options={{
             fontSize: 15,
@@ -230,8 +269,23 @@ export function CodingStepView({
       </div>
 
       <div className="coding-actions">
-        <button type="button" className="btn btn--primary" onClick={handleRun} disabled={running || mode === 'checking'}>
-          {running ? '运行中…' : mode === 'checking' ? '检测执行环境…' : mode === 'local' ? '运行测试' : '查看离线检查'}
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={handleRun}
+          disabled={running || mode === 'checking'}
+          title="运行测试 (快捷键 R，编辑器内 Ctrl+Enter)"
+        >
+          {running ? '运行中…' : mode === 'checking' ? '检测执行环境…' : mode === 'local' ? '运行测试' : '查看离线检查'}{' '}
+          <kbd className="kbd-cap kbd-cap--on-primary">R</kbd>
+        </button>
+        <button
+          type="button"
+          className="btn btn--secondary btn--small"
+          onClick={() => editorRef.current?.focus()}
+          title="聚焦到编辑器 (快捷键 E)"
+        >
+          编辑代码 <kbd className="kbd-cap">E</kbd>
         </button>
         <button type="button" className="btn btn--secondary btn--small" onClick={resetCode}>
           恢复初始代码
@@ -333,8 +387,9 @@ export function CodingStepView({
           className="btn btn--secondary btn--small"
           onClick={() => setShowAnswer((current) => !current)}
           aria-expanded={showAnswer}
+          title="查看/隐藏参考答案 (快捷键 V)"
         >
-          {showAnswer ? '隐藏参考答案' : '查看参考答案'}
+          {showAnswer ? '隐藏参考答案' : '查看参考答案'} <kbd className="kbd-cap">V</kbd>
         </button>
         {showAnswer ? (
           <>

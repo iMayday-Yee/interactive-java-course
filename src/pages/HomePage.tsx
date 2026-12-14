@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { allLessons, course, findLesson, lessonHref } from '../content'
 import { useExecution } from '../execution/ExecutionProvider'
 import { chapterStyle } from '../lib/chapterColors'
+import { getFocusableItems, isModalOpen, isTypingTarget } from '../lib/keyboard'
 import {
   completedCountForLesson,
   courseStats,
@@ -10,7 +11,11 @@ import {
   useProgress,
 } from '../state/ProgressProvider'
 
+const CATALOG_ITEM_SELECTOR = 'button.chapter-block__head, a.lesson-row'
+
 export function HomePage() {
+  const navigate = useNavigate()
+  const sectionsRef = useRef<HTMLDivElement | null>(null)
   const { progress, resetProgress } = useProgress()
   const { mode, javaVersion, springReady } = useExecution()
   const stats = courseStats(progress, course.chapters)
@@ -60,6 +65,108 @@ export function HomePage() {
     if (window.confirm('清除所有完成记录与代码草稿？此操作不可撤销。')) resetProgress()
   }
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (isModalOpen() || isTypingTarget(event.target)) return
+      if (event.target instanceof HTMLElement && event.target.closest('.course-sidebar')) return
+
+      const lower = event.key.toLowerCase()
+      if (lower === 'c') {
+        event.preventDefault()
+        navigate(continueHref)
+        return
+      }
+      if (event.key === '1') {
+        event.preventDefault()
+        setTrackFilter('all')
+        return
+      }
+      if (event.key === '2') {
+        event.preventDefault()
+        setTrackFilter('java')
+        return
+      }
+      if (event.key === '3') {
+        event.preventDefault()
+        setTrackFilter('spring')
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [continueHref, navigate])
+
+  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const order: Array<'all' | 'java' | 'spring'> = ['all', 'java', 'spring']
+    const idx = order.indexOf(trackFilter)
+    if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      const next = order[(idx + 1) % order.length]
+      setTrackFilter(next)
+      const nextBtn = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[
+        (idx + 1) % order.length
+      ]
+      nextBtn?.focus()
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      const prevIdx = (idx - 1 + order.length) % order.length
+      setTrackFilter(order[prevIdx])
+      const prevBtn = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[prevIdx]
+      prevBtn?.focus()
+    }
+  }
+
+  const handleCatalogKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const container = sectionsRef.current
+    if (!container) return
+    const items = getFocusableItems(container, CATALOG_ITEM_SELECTOR)
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const idx = active ? items.indexOf(active) : -1
+    if (idx < 0) return
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      const next = items[Math.min(idx + 1, items.length - 1)]
+      next?.focus()
+      next?.scrollIntoView({ block: 'nearest' })
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      const prev = items[Math.max(idx - 1, 0)]
+      prev?.focus()
+      prev?.scrollIntoView({ block: 'nearest' })
+    } else if (event.key === 'ArrowRight') {
+      const chapterId = active?.dataset.chapterId
+      if (chapterId) {
+        event.preventDefault()
+        if (!openChapterIds.has(chapterId)) {
+          toggleChapter(chapterId)
+        } else {
+          const next = items[idx + 1]
+          if (next?.classList.contains('lesson-row')) {
+            next.focus()
+            next.scrollIntoView({ block: 'nearest' })
+          }
+        }
+      }
+    } else if (event.key === 'ArrowLeft') {
+      const chapterId = active?.dataset.chapterId
+      if (chapterId && openChapterIds.has(chapterId)) {
+        event.preventDefault()
+        toggleChapter(chapterId)
+        return
+      }
+      const parentChapterId = active?.dataset.parentChapter
+      if (parentChapterId) {
+        event.preventDefault()
+        const parentBtn = container.querySelector<HTMLElement>(
+          `button.chapter-block__head[data-chapter-id="${parentChapterId}"]`,
+        )
+        parentBtn?.focus()
+        parentBtn?.scrollIntoView({ block: 'nearest' })
+      }
+    }
+  }
+
   return (
     <div>
       <section className="home-hero">
@@ -87,13 +194,18 @@ ${stats.completedLessons} / ${stats.lessonCount} 节`}
           </div>
           {continueTitle ? <span className="home-hero__aside-lesson">{continueTitle}</span> : null}
           <Link to={continueHref} className="btn btn--primary">
-            {continueLabel}
+            {continueLabel} <kbd className="kbd-cap kbd-cap--on-primary">C</kbd>
           </Link>
         </div>
       </section>
 
       <div className="catalog-controls">
-        <div className="track-tabs" role="tablist" aria-label="按学习阶段筛选">
+        <div
+          className="track-tabs"
+          role="tablist"
+          aria-label="按学习阶段筛选"
+          onKeyDown={handleTabKeyDown}
+        >
           <button
             type="button"
             role="tab"
@@ -132,7 +244,7 @@ ${stats.completedLessons} / ${stats.lessonCount} 节`}
         </div>
       </div>
 
-      <div className="home-sections">
+      <div ref={sectionsRef} className="home-sections" onKeyDown={handleCatalogKeyDown}>
         {visibleChapters.map((chapter) => {
           const chapterSteps = chapter.lessons.reduce((total, lesson) => total + lesson.steps.length, 0)
           const chapterCompleted = chapter.lessons.reduce(
@@ -149,6 +261,7 @@ ${stats.completedLessons} / ${stats.lessonCount} 节`}
               <button
                 type="button"
                 className="chapter-block__head"
+                data-chapter-id={chapter.id}
                 aria-expanded={open}
                 aria-controls={lessonsId}
                 onClick={() => toggleChapter(chapter.id)}
@@ -177,7 +290,11 @@ ${stats.completedLessons} / ${stats.lessonCount} 节`}
                     const lessonPercent = Math.round((completed / lesson.steps.length) * 100)
                     return (
                       <li key={lesson.id}>
-                        <Link to={lessonHref(progress, lesson)} className="lesson-row">
+                        <Link
+                          to={lessonHref(progress, lesson)}
+                          className="lesson-row"
+                          data-parent-chapter={chapter.id}
+                        >
                           <span className="lesson-row__index">
                             {chapter.number}.{index + 1}
                           </span>

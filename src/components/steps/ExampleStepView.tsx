@@ -1,8 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ExampleScenario, ExampleStep } from '../../types/content'
 import type { ExecuteResponse } from '../../execution/types'
 import { execute } from '../../execution/api'
 import { useExecution } from '../../execution/ExecutionProvider'
+import { escapeEditingFocus, isModalOpen, isTypingTarget } from '../../lib/keyboard'
 import { JAVA_LESSON_THEME } from '../../lib/monacoSetup'
 import { CodeBlock } from '../ui/CodeBlock'
 import { RichText } from '../ui/RichText'
@@ -12,8 +13,9 @@ const MonacoEditor = lazy(() => import('@monaco-editor/react'))
 const MAIN_PATTERN =
   /\bstatic\s+void\s+main\s*\(\s*(?:final\s+)?(?:String\s*\[\s*\]\s*[A-Za-z_$][\w$]*|String\s+[A-Za-z_$][\w$]*\s*\[\s*\]|String\s*\.\.\.\s*[A-Za-z_$][\w$]*)\s*\)/
 
-function ScenarioBlock({ scenario }: { scenario: ExampleScenario }) {
+function ScenarioBlock({ scenario, isPrimary }: { scenario: ExampleScenario; isPrimary: boolean }) {
   const { mode } = useExecution()
+  const panelRef = useRef<HTMLElement | null>(null)
   const [activeLine, setActiveLine] = useState<number | null>(null)
   const [editing, setEditing] = useState(false)
   const [draftCode, setDraftCode] = useState(scenario.code)
@@ -21,6 +23,8 @@ function ScenarioBlock({ scenario }: { scenario: ExampleScenario }) {
   const [argsText, setArgsText] = useState((scenario.args ?? []).join(' '))
   const [running, setRunning] = useState(false)
   const [execResult, setExecResult] = useState<ExecuteResponse | null>(null)
+  const draftCodeRef = useRef(draftCode)
+  draftCodeRef.current = draftCode
 
   const canRun = useMemo(
     () => scenario.runnable ?? MAIN_PATTERN.test(scenario.code),
@@ -47,25 +51,56 @@ function ScenarioBlock({ scenario }: { scenario: ExampleScenario }) {
     return Math.min(Math.max(lineCount * 24 + 36, 220), 500)
   }, [draftCode])
 
-  const handleRun = async (sourceCode: string) => {
-    if (mode !== 'local') {
-      setExecResult({
-        compile: { stdout: '', stderr: '', exitCode: -1, timedOut: false, truncated: false },
-        run: null,
-        error: '当前处于离线模式：请确认本地执行服务已启动（npm run dev）。',
-      })
-      return
+  const handleRun = useCallback(
+    async (sourceCode: string) => {
+      if (mode !== 'local') {
+        setExecResult({
+          compile: { stdout: '', stderr: '', exitCode: -1, timedOut: false, truncated: false },
+          run: null,
+          error: '当前处于离线模式：请确认本地执行服务已启动（npm run dev）。',
+        })
+        return
+      }
+      setRunning(true)
+      setExecResult(null)
+      const parsedArgs = argsText
+        .trim()
+        .split(/\s+/)
+        .filter((token) => token.length > 0)
+      const response = await execute(sourceCode, stdinValue, parsedArgs)
+      setExecResult(response)
+      setRunning(false)
+    },
+    [argsText, mode, stdinValue],
+  )
+
+  const handleRunRef = useRef(handleRun)
+  handleRunRef.current = handleRun
+
+  useEffect(() => {
+    if (!canRun) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (isModalOpen() || isTypingTarget(event.target)) return
+      const target = event.target instanceof HTMLElement ? event.target : null
+      if (target?.closest('.course-sidebar')) return
+      const insideThis = Boolean(target && panelRef.current?.contains(target))
+      const insideAnyScenario = Boolean(target?.closest('.scenario-panel'))
+      if (!insideThis && (!isPrimary || insideAnyScenario)) return
+
+      const key = event.key.toLowerCase()
+      if (key === 'e') {
+        event.preventDefault()
+        setEditing((prev) => !prev)
+      } else if (key === 'r' && !running) {
+        event.preventDefault()
+        void handleRun(editing ? draftCode : scenario.code)
+      }
     }
-    setRunning(true)
-    setExecResult(null)
-    const parsedArgs = argsText
-      .trim()
-      .split(/\s+/)
-      .filter((token) => token.length > 0)
-    const response = await execute(sourceCode, stdinValue, parsedArgs)
-    setExecResult(response)
-    setRunning(false)
-  }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [canRun, draftCode, editing, handleRun, isPrimary, running, scenario.code])
 
   const handleReset = () => {
     setDraftCode(scenario.code)
@@ -85,7 +120,7 @@ function ScenarioBlock({ scenario }: { scenario: ExampleScenario }) {
     (execResult.run.exitCode !== 0 || execResult.run.timedOut)
 
   return (
-    <section className="scenario-panel">
+    <section className="scenario-panel" ref={panelRef}>
       <div className="scenario-panel__head">
         {indexLabel ? <span className="scenario-panel__index">{indexLabel}</span> : null}
         <h3 className="scenario-panel__title">{title}</h3>
@@ -95,19 +130,22 @@ function ScenarioBlock({ scenario }: { scenario: ExampleScenario }) {
             <button
               type="button"
               className="btn btn--secondary btn--small"
+              title="切换沙盒编辑 (快捷键 E)"
               onClick={() => {
                 setEditing((prev) => !prev)
               }}
             >
-              {editing ? '返回逐行解读' : '改代码试跑'}
+              {editing ? '返回逐行解读' : '改代码试跑'} <kbd className="kbd-cap">E</kbd>
             </button>
             <button
               type="button"
               className="btn btn--primary btn--small"
               disabled={running}
+              title="运行代码 (快捷键 R)"
               onClick={() => handleRun(editing ? draftCode : scenario.code)}
             >
-              {running ? '运行中…' : editing && isModified ? '运行修改版' : '直接运行'}
+              {running ? '运行中…' : editing && isModified ? '运行修改版' : '直接运行'}{' '}
+              <kbd className="kbd-cap kbd-cap--on-primary">R</kbd>
             </button>
           </div>
         ) : null}
@@ -148,7 +186,7 @@ function ScenarioBlock({ scenario }: { scenario: ExampleScenario }) {
           <div className="sandbox-box">
             <div className="editor-shell sandbox-box__editor">
               <div className="editor-shell__bar">
-                <span>实时沙盒 · 可自由修改参数、删改语句测试效果</span>
+                <span>实时沙盒 · Ctrl+Enter 运行 · Esc 退出编辑</span>
                 <span>{isModified ? '已修改' : '原始示例'} · JDK 1.8</span>
               </div>
               <Suspense fallback={<div className="sandbox-loading">正在加载沙盒编辑器…</div>}>
@@ -158,6 +196,15 @@ function ScenarioBlock({ scenario }: { scenario: ExampleScenario }) {
                   value={draftCode}
                   onChange={(val) => setDraftCode(val ?? '')}
                   theme={JAVA_LESSON_THEME}
+                  onMount={(editor, monaco) => {
+                    editor.focus()
+                    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+                      void handleRunRef.current(draftCodeRef.current)
+                    })
+                    editor.addCommand(monaco.KeyCode.Escape, () => {
+                      escapeEditingFocus()
+                    })
+                  }}
                   options={{
                     fontSize: 14.5,
                     lineHeight: 23,
@@ -288,8 +335,8 @@ export function ExampleStepView({ step }: { step: ExampleStep }) {
           <RichText text={step.content.intro} />
         </p>
       ) : null}
-      {step.content.scenarios.map((scenario) => (
-        <ScenarioBlock scenario={scenario} key={scenario.name} />
+      {step.content.scenarios.map((scenario, index) => (
+        <ScenarioBlock scenario={scenario} isPrimary={index === 0} key={scenario.name} />
       ))}
     </div>
   )

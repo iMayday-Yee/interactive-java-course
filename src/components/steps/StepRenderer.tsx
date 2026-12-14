@@ -16,10 +16,12 @@ export function StepRenderer({
   step,
   skippedLabels,
   onComplete,
+  onAdvance,
 }: {
   step: Step
   skippedLabels: string[]
   onComplete: () => void
+  onAdvance?: () => void
 }) {
   switch (step.type) {
     case 'goal':
@@ -31,7 +33,7 @@ export function StepRenderer({
     case 'lab':
       return <LabStepView step={step} onComplete={onComplete} />
     case 'quiz':
-      return <QuizStepView step={step} onComplete={onComplete} />
+      return <QuizStepView step={step} onComplete={onComplete} onAdvance={onAdvance} />
     case 'coding':
       return (
         <Suspense fallback={<div className="editor-loading">正在加载编辑器…</div>}>

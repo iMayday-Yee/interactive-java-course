@@ -1,11 +1,14 @@
-import { useState } from 'react'
-import { Link, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { course } from '../../content'
 import { useExecution } from '../../execution/ExecutionProvider'
+import { escapeEditingFocus, isModalOpen, isTypingTarget } from '../../lib/keyboard'
 import { courseStats, useProgress } from '../../state/ProgressProvider'
+import { KeyboardHelpModal } from '../ui/KeyboardHelpModal'
 import { SidebarCatalog } from './SidebarCatalog'
 
 export function AppShell() {
+  const navigate = useNavigate()
   const { progress } = useProgress()
   const stats = courseStats(progress, course.chapters)
   const { mode, javaVersion, springReady, recheck } = useExecution()
@@ -13,6 +16,53 @@ export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
   )
+  const [sidebarFocusSeq, setSidebarFocusSeq] = useState(0)
+  const [helpOpen, setHelpOpen] = useState(false)
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (isModalOpen()) return
+
+      if (event.key === 'Escape') {
+        if (escapeEditingFocus()) {
+          event.preventDefault()
+        }
+        return
+      }
+
+      if (isTypingTarget(event.target)) return
+
+      if (event.key === '?' || event.key === 'F1') {
+        event.preventDefault()
+        setHelpOpen((open) => !open)
+        return
+      }
+
+      const lower = event.key.toLowerCase()
+      if (lower === 'm') {
+        event.preventDefault()
+        setSidebarOpen((open) => {
+          const next = !open
+          if (next) {
+            setSidebarFocusSeq((seq) => seq + 1)
+          } else {
+            document.getElementById('main')?.focus({ preventScroll: true })
+          }
+          return next
+        })
+        return
+      }
+
+      if (lower === 'g') {
+        event.preventDefault()
+        navigate('/')
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [navigate])
 
   return (
     <div className="app-shell">
@@ -44,9 +94,19 @@ export function AppShell() {
                 ? '离线模式'
                 : '检测中'}
           </span>
-          <Link to="/" className="topbar__nav">
+          <Link to="/" className="topbar__nav" title="返回首页目录 (快捷键 G)">
             课程目录
           </Link>
+          <button
+            type="button"
+            className="topbar__kbd-btn"
+            onClick={() => setHelpOpen(true)}
+            aria-label="打开纯键盘快捷键指南"
+            title="快捷键指南 (?)"
+          >
+            <kbd className="kbd-cap">?</kbd>
+            <span>键盘指南</span>
+          </button>
         </div>
       </header>
 
@@ -67,17 +127,26 @@ export function AppShell() {
       <div className={`workspace-body${sidebarOpen ? ' workspace-body--with-sidebar' : ''}`}>
         <SidebarCatalog
           open={sidebarOpen}
-          onToggle={() => setSidebarOpen((v) => !v)}
+          focusSeq={sidebarFocusSeq}
+          onToggle={() => {
+            setSidebarOpen((open) => {
+              const next = !open
+              if (next) setSidebarFocusSeq((seq) => seq + 1)
+              return next
+            })
+          }}
           onCloseMobile={() => {
             if (typeof window !== 'undefined' && window.innerWidth < 1024) {
               setSidebarOpen(false)
             }
           }}
         />
-        <main id="main" className="page">
+        <main id="main" className="page" tabIndex={-1}>
           <Outlet />
         </main>
       </div>
+
+      <KeyboardHelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   )
 }
